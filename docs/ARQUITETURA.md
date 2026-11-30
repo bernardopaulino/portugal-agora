@@ -43,10 +43,26 @@ Todas as páginas vivem em `app/[lang]/`, com um layout raiz por idioma. O `prox
 - `lib/i18n/terms.ts` traduz o vocabulário fixo que vem das fontes.
 - O botão PT | EN é um `<a>` e não um `<Link>`: mudar de layout raiz obriga a carregar a página de novo.
 
+## Camadas
+
+```
+data  ←  lib  ←  components  ←  app
+```
+
+Cada camada só importa das que estão à sua esquerda, e o ESLint (`eslint.config.mjs`) falha se não for assim:
+
+- **`data/`**: tabelas estáticas, sem lógica do site.
+- **`lib/`**: lógica sem interface, em funções puras sempre que possível: o que se calcula a partir do estado (níveis, marcadores, temas, frases), as contas dos mapas e da cena 3D (só números, sem three nem MapLibre), as fontes, a cache e os hooks do browser. As cores vêm dos componentes e entram como parâmetro.
+- **`components/`**: a interface. Os componentes grandes são pastas (`map/live-map/`, `map/quake-depth/`, `scene/portugal-scene/`) com um `index.tsx` que só compõe e um ficheiro por peça ou por hook.
+- **`app/`**: só rotas. Cada página lê os parâmetros, gera os metadados e monta uma vista de `components/views/`.
+
+Entre pastas importa-se sempre com o alias `@/` (nunca `../`), para um ficheiro poder mudar de sítio sem partir os imports.
+
 ## Estrutura
 
 ```
 app/                      só rotas: páginas finas que montam uma vista, APIs, sitemap, robots, manifest, ícones
+  globals.css             importa styles/: tokens (cores, letras, nos dois temas), base, utilitários, movimento
   [lang]/                 todas as páginas, em pt e en
     avisos/ incendios/ sismos/ risco/      páginas nacionais de cada tema (+ rss/)
     [distrito]/           resumo do distrito (generateStaticParams)
@@ -64,33 +80,44 @@ app/                      só rotas: páginas finas que montam uma vista, APIs, 
 proxy.ts                  idioma na raiz (pt) ou em /en
 
 components/
-  views/                  uma vista por tipo de página: home, topic, district, district-topic, concelho
+  views/                  uma vista por página: home, topic, district, district-topic, concelho,
+                          sources/ (pt e en), emergency, privacy, about
   boletim/                boletim nacional e do distrito, mapa SVG, previsão, cabeçalho das páginas
   cards/                  listas de avisos, incêndios, sismos, risco, ar e UV, chuva e seca
   concelho/               peças só da página do concelho (mapa, resumo)
-  home/                   página inicial imersiva e "o meu sítio"
+  home/                   página inicial imersiva, painéis de cada tema e "o meu sítio"
   history/                histórico do último ano
-  map/                    mapa MapLibre, camadas e vista 3D dos sismos
-  scene/                  cena three.js de Portugal
+  map/                    painel do mapa (detalhe, legenda, controlos) e as duas vistas:
+    live-map/             mapa MapLibre: instância, camadas, vista 3D, enquadramento
+    quake-depth/          sismos em 3D por profundidade: câmara, crosta, marcas, etiquetas
+  scene/portugal-scene/   cena three.js de Portugal: distritos, incêndios, sismos, câmara por secção
   layout/                 cabeçalho e menu, seletor, logótipo, rodapé, tema, "perto de mim", offline
   status/                 secções, severidade, atribuição de fontes, hora relativa
   push/ motion/ seo/      botão das notificações, transições, JSON-LD
   ui/                     primitivas do shadcn/ui
 
-lib/                      lógica sem interface (os componentes importam daqui, nunca o contrário)
+lib/                      lógica sem interface (ver "Camadas")
   config/                 site.ts (URL e nome), env.ts (variáveis validadas com Zod), fonts.ts (next/font)
   sources/                um adaptador por fonte + loaders com cache + registry
-  state/                  agregação, boletim e frases ("no Porto e em Viana do Castelo")
+  state/                  o estado do país e o que se calcula dele:
+                          aggregate (agregação), levels (o nível mostrado), markers (pictogramas),
+                          warnings (agrupar avisos), topics (linhas de cada tema),
+                          bulletin (títulos e legendas), district, concelho
+  map/                    contas do mapa: dados, camadas, cores, seleção, câmara, e as da vista
+                          3D dos sismos (quake-depth-*)
+  scene/                  contas da cena 3D: planos de câmara por secção, relevo, camadas, temas
   cache/                  armazém das fontes no Redis e verificação do Redis para o /api/health
   cron/                   o que corre a cada tick: fontes em atraso, notificações, histórico
   history/ push/          histórico no Redis; deteção de mudanças e envio das notificações
   feeds/                  RSS de cada tema
-  hooks/                  hooks do browser (estado ao vivo, tempo, WebGL)
-  i18n/                   idiomas, dicionários, tradução de termos, metadados
+  hooks/                  hooks do browser (estado ao vivo, tempo, previsão do concelho,
+                          histórico, WebGL)
+  i18n/                   idiomas, dicionários (dictionaries/pt.ts e en.ts), termos, metadados
   og/                     imagens de partilha (opengraph-image)
   geo/ time/ http/        geometria e projeção, datas em pt-PT e en-GB, fetch robusto
   motion/                 animações de entrada
-  routes.ts               distrito e tema a partir do endereço
+  routes.ts               distrito e tema a partir do endereço; página de cada tema
+  selection.ts            o que está selecionado num mapa ou numa lista
   utils.ts                cn() (caminho exigido pelo shadcn, ver components.json)
 
 data/                     tabelas estáticas: distritos, concelhos (DICO), locais de previsão,
@@ -104,9 +131,10 @@ scripts/
   install/                postinstall: copia o worker do MapLibre para public/maplibre
 
 tests/
-  unit/                   Vitest, uma pasta por pasta de lib/ (sources/, state/, geo/, ...)
+  unit/                   Vitest, uma pasta por pasta de lib/ (sources/, state/, map/, scene/, ...)
   fixtures/               respostas reais das APIs, usadas pelos testes
-  e2e/                    Playwright + auditoria de acessibilidade, em computador e telemóvel
+  e2e/                    Playwright + auditoria de acessibilidade, em computador e telemóvel,
+                          um ficheiro por funcionalidade (E2E_PORT muda a porta, 3100 por omissão)
 
 docs/                     arquitetura, funcionalidades, operação e capturas de ecrã
 ```
@@ -115,7 +143,9 @@ docs/                     arquitetura, funcionalidades, operação e capturas de
 
 - **Uma página nova**: a rota em `app/[lang]/...` só lê os parâmetros, gera os metadados e monta uma vista; a vista vai para `components/views/`.
 - **Uma peça usada em várias páginas** vai para a pasta do seu domínio (`cards/`, `boletim/`, `map/`...). Uma peça de uma só página fica junto das outras dessa página (como `components/concelho/`).
-- **Lógica sem interface** vai para `lib/`, na pasta do domínio; `lib/` não importa de `components/`.
+- **Um componente que cresce** (mais de ~300 linhas) passa a pasta: `index.tsx` só compõe, cada peça e cada hook no seu ficheiro, e as contas vão para `lib/`.
+- **Lógica sem interface** vai para `lib/`, na pasta do domínio, com o teste em `tests/unit/` na pasta com o mesmo nome. Se um componente precisa de uma regra (o nível de um distrito, os marcadores do mapa…), procura-a primeiro em `lib/state/` em vez de a escrever de novo.
+- **Efeitos do React**: sem `eslint-disable` para as dependências; o que um efeito lê sem dever reagir a isso vai num `useEffectEvent`.
 - **Uma fonte de dados nova**: o adaptador em `lib/sources/`, o loader em `lib/sources/loaders.ts`, o registo em `lib/sources/registry.ts` e o teste em `tests/unit/sources/` com uma resposta real em `tests/fixtures/`.
 - **Imports**: `@/...` entre pastas, `./...` só dentro da mesma pasta.
 

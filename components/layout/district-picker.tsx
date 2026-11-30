@@ -2,7 +2,7 @@
 
 import { ChevronDown } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useRef, useSyncExternalStore } from "react";
 
 import { concelhosOf } from "@/data/concelhos";
 import { districts, getDistrict } from "@/data/districts";
@@ -45,11 +45,11 @@ export function DistrictPicker() {
   // Escolhido antes de a página ficar pronta (telemóvel lento, página pesada):
   // o browser já mudou o campo, mas o React ainda não ouvia. Ao ficar pronto,
   // segue essa escolha em vez de a perder.
-  useEffect(() => {
+  const followEarlyChoice = useEffectEvent(() => {
     const chosen = select.current?.value;
     if (chosen !== undefined && chosen !== value) go(chosen);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  });
+  useEffect(() => followEarlyChoice(), []);
 
   return (
     <label className="relative flex min-w-0 items-center">
