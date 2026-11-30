@@ -8,9 +8,9 @@ import type { EarthquakeEvent } from "@/lib/sources/types";
 import { isNotableQuake } from "@/lib/state/bulletin";
 import { capitalize, formatDayTime, formatNumber } from "@/lib/time/format";
 
-import { EmptyState } from "../status/section";
+import { EmptyState } from "@/components/status/section";
 import { EventRow } from "./row";
-import type { OnSelect, Selection } from "./types";
+import type { OnSelect, Selection } from "@/lib/selection";
 
 const INITIAL = 4;
 

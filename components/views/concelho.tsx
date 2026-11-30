@@ -13,6 +13,7 @@ import type { StationObservation } from "@/lib/sources/ipma-observations";
 import { fireRiskLabels } from "@/lib/sources/labels";
 import { maxSeverity, type SourceResult } from "@/lib/sources/types";
 import { riskLevel, warningTypes } from "@/lib/state/bulletin";
+import { districtShownLevel } from "@/lib/state/levels";
 import { formatNumber } from "@/lib/time/format";
 
 import { ForecastStrip } from "@/components/boletim/forecast-strip";
@@ -165,7 +166,7 @@ export function ConcelhoView({ concelho, district }: { concelho: Concelho; distr
   const showQuakes = state.earthquakes.data !== null && quakes.length > 0;
 
   // O resumo: um mosaico por tema, cada um a apontar para a sua secção.
-  const level = state.levelKnown ? (state.districts[district.slug]?.level ?? "none") : "unknown";
+  const level = districtShownLevel(state, district.slug);
   const riskToday = risk?.today.byDico[concelho.dico];
   const riskTomorrow = risk?.tomorrow.byDico[concelho.dico];
   const today = days?.[0];

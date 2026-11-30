@@ -1,7 +1,5 @@
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { intlLocale, type Locale } from "@/lib/i18n/locales";
-import type { Severity } from "@/lib/sources/types";
-import type { CountryState } from "@/lib/state/aggregate";
 
 /**
  * Tamanho do título da imagem de partilha (1200 × 630): desce com o
@@ -28,12 +26,5 @@ export function dataStamp(iso: string, locale: Locale, t: Dictionary): string {
     format({ day: "numeric" }),
     format({ month: "short" }),
     format({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" }),
-  );
-}
-
-/** Nível de cada distrito para o mapa da imagem ("unknown" sem dados do IPMA). */
-export function levelsByDistrict(state: CountryState): Record<string, Severity | "unknown"> {
-  return Object.fromEntries(
-    Object.values(state.districts).map((d) => [d.slug, state.levelKnown ? d.level : "unknown"]),
   );
 }

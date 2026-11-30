@@ -2,7 +2,7 @@ import { concelhoByDico } from "@/data/dico";
 import type { District } from "@/data/districts";
 import { fireRiskLabels } from "@/lib/sources/labels";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
-import { maxSeverity, type Severity, type WarningEvent } from "@/lib/sources/types";
+import type { WarningEvent } from "@/lib/sources/types";
 
 import type { CountryState } from "./aggregate";
 import { districtHeadline as headline } from "./bulletin";
@@ -72,10 +72,4 @@ export function districtSummary(state: CountryState, district: District): string
     );
   }
   return lines;
-}
-
-export function districtLevel(state: CountryState, slug: string): Severity {
-  return maxSeverity(
-    (state.warnings.data ?? []).filter((w) => w.place.district === slug).map((w) => w.severity),
-  );
 }

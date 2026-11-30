@@ -12,10 +12,11 @@ import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
 import { mapFrames, mapShapes } from "@/data/map-shapes";
 import { useResolvedTheme } from "@/lib/hooks/external";
 import { prefersReducedMotion } from "@/lib/hooks/webgl";
+import type { MapLevel } from "@/lib/state/levels";
+import type { SceneFire, SceneQuake } from "@/lib/state/markers";
 import { cn } from "@/lib/utils";
 
-import type { MapLevel } from "../boletim/bulletin-map";
-import { riskColors } from "../cards/fire-risk";
+import { riskColors } from "@/components/cards/fire-risk";
 
 /*
  * A cena da página inicial: Portugal em relevo, sozinho no escuro, com a
@@ -177,23 +178,6 @@ const themes = {
     soil: "#c3cfdd",
   },
 } as const;
-
-export interface SceneFire {
-  id: string;
-  /** No viewBox do boletim. */
-  x: number;
-  y: number;
-  /** Operacionais (a altura da coluna). */
-  people: number;
-  slug?: string;
-}
-export interface SceneQuake {
-  id: string;
-  x: number;
-  y: number;
-  magnitude: number;
-  slug?: string;
-}
 
 interface District {
   slug: string;

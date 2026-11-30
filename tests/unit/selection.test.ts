@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isSameSelection, type Selection } from "@/components/cards/types";
+import { isSameSelection, type Selection } from "@/lib/selection";
 
 const lisboa: Selection = { type: "district", slug: "lisboa" };
 const porto: Selection = { type: "district", slug: "porto" };

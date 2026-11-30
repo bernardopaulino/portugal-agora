@@ -15,6 +15,7 @@ import { useI18n } from "@/lib/i18n/client";
 import { fireRiskLabels } from "@/lib/sources/labels";
 import type { EarthquakeEvent } from "@/lib/sources/types";
 import type { CountryState } from "@/lib/state/aggregate";
+import { districtShownLevel } from "@/lib/state/levels";
 import {
   capitalize,
   formatDayTime,
@@ -23,12 +24,12 @@ import {
   formatWeekday,
 } from "@/lib/time/format";
 import { cn } from "@/lib/utils";
-import { Chip } from "../status/chip";
+import { Chip } from "@/components/status/chip";
 
-import { riskColors } from "../cards/fire-risk";
-import type { OnSelect, Selection } from "../cards/types";
-import { type Level, levels, SeverityBadge } from "../status/severity";
-import { layerTopic, type LayerId, type RiskDay } from "./layers";
+import { riskColors } from "@/components/cards/fire-risk";
+import type { OnSelect, Selection } from "@/lib/selection";
+import { type Level, levels, SeverityBadge } from "@/components/status/severity";
+import { layerTopic, type LayerId, type RiskDay } from "@/lib/map/layers";
 import { preloaded } from "./preload";
 
 const LiveMap = dynamic(() => import("./live-map"), {
@@ -153,7 +154,7 @@ function Detail({
     body = (
       <>
         <div className="flex flex-wrap items-center gap-2">
-          <SeverityBadge level={state.levelKnown ? (status?.level ?? "none") : "unknown"} />
+          <SeverityBadge level={districtShownLevel(state, selection.slug)} />
           <p className="text-lg font-extrabold">{d ? t.districtName(d) : null}</p>
         </div>
         <p className="text-base">

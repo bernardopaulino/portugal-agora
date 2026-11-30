@@ -13,8 +13,8 @@ import { severityRank, type WarningEvent } from "@/lib/sources/types";
 import { groupWarnings, type WarningGroup } from "@/lib/state/bulletin";
 import { capitalize, formatRange } from "@/lib/time/format";
 
-import { EmptyState } from "../status/section";
-import { SeverityBadge } from "../status/severity";
+import { EmptyState } from "@/components/status/section";
+import { SeverityBadge } from "@/components/status/severity";
 
 /**
  * Janelas com o mesmo texto ("em vigor até às 22:00 de hoje") juntam-se,

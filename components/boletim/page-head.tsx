@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { BulletinStamp } from "./national-stage";
+import { BulletinStamp } from "./bulletin-stamp";
 
 /**
  * Cabeçalho das páginas de cada tema: uma faixa do palco, mais baixa do

@@ -7,8 +7,8 @@ import type { Drought } from "@/lib/sources/ipma-climate";
 import type { SourceResult } from "@/lib/sources/types";
 import { formatLongDate, formatNumber } from "@/lib/time/format";
 
-import { Section } from "../status/section";
-import { SourceLine } from "../status/source-line";
+import { Section } from "@/components/status/section";
+import { SourceLine } from "@/components/status/source-line";
 
 /*
  * Chuva dos últimos 20 dias e índice de seca de um concelho do continente

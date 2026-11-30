@@ -7,7 +7,7 @@ import { ImageResponse } from "next/og";
 import { logoOutline, MAP_VIEWBOX, mapFrames, mapShapes } from "@/data/map-shapes";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/locales";
-import type { Severity } from "@/lib/sources/types";
+import type { MapLevel } from "@/lib/state/levels";
 
 import { dataStamp, headlineSize } from "./text";
 
@@ -23,8 +23,6 @@ const STAGE_2 = "#0b2b4c";
 const STAGE_INK = "#ffffff";
 const STAGE_INK_2 = "#b8cbe0";
 const LAND_DIM = "#2b4f75";
-
-export type MapLevel = Severity | "unknown";
 
 const land: Record<MapLevel, string> = {
   none: "#4f9d63",

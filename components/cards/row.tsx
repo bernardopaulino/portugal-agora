@@ -7,7 +7,7 @@ import { useI18n } from "@/lib/i18n/client";
 import { reveal } from "@/lib/motion/reveal";
 import { cn } from "@/lib/utils";
 
-import { SeverityBadge, type Level } from "../status/severity";
+import { SeverityBadge, type Level } from "@/components/status/severity";
 
 /**
  * Linha de evento numa lista com filetes: nível e título, linha de

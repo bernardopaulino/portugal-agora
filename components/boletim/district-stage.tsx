@@ -13,19 +13,20 @@ import type { ForecastDay } from "@/lib/sources/ipma-forecast";
 import type { SourceResult } from "@/lib/sources/types";
 import type { CountryState } from "@/lib/state/aggregate";
 import { districtHeadline, districtTopics, type TopicId } from "@/lib/state/bulletin";
+import { levelsByDistrict } from "@/lib/state/levels";
+import { districtRisk, mapMarkers, sceneMarkers } from "@/lib/state/markers";
 import { PENDING_STATE } from "@/lib/state/pending";
 import { cn } from "@/lib/utils";
 
-import { districtRisk, sceneMarkers } from "../home/immersive-home";
-import { startNavigationFeedback } from "../layout/navigation-progress";
+import { startNavigationFeedback } from "@/components/layout/navigation-progress";
 import { BulletinMap } from "./bulletin-map";
+import { BulletinStamp } from "./bulletin-stamp";
 import { ForecastStrip } from "./forecast-strip";
 import { ConcelhoLinks } from "./concelho-links";
 import { NowAndSea } from "./now-and-sea";
-import { BulletinStamp, mapLevels, mapMarkers } from "./national-stage";
 import { MapLegend, TopicList } from "./parts";
 
-const PortugalScene = dynamic(() => import("../scene/portugal-scene"), { ssr: false });
+const PortugalScene = dynamic(() => import("@/components/scene/portugal-scene"), { ssr: false });
 
 /** Página de cada linha do boletim do distrito (o ar e UV estão na do risco). */
 const districtTopicPage: Record<TopicId, string> = {
@@ -63,7 +64,7 @@ export function DistrictStage({
   const [pointed, setPointed] = useState<string | null>(null);
   const scene = enhance && !failed;
   const pointedDistrict = pointed ? getDistrict(pointed) : undefined;
-  const levels = mapLevels(state);
+  const levels = levelsByDistrict(state);
   const { fires, quakes } = sceneMarkers(state, district.slug);
 
   return (

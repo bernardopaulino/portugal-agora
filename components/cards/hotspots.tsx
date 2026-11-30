@@ -9,7 +9,7 @@ import type { Hotspot } from "@/lib/sources/nasa-firms";
 import type { FireEvent, SourceResult } from "@/lib/sources/types";
 import { formatDayTime } from "@/lib/time/format";
 
-import { EmptyState, Section } from "../status/section";
+import { EmptyState, Section } from "@/components/status/section";
 
 /*
  * Pontos de calor por satélite (NASA FIRMS), agrupados por concelho. São
