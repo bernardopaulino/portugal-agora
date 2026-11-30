@@ -147,6 +147,9 @@ export function useMapInstance({
       removed = true;
       map.remove();
       mapRef.current = null;
+      // Quando a página volta a aparecer, nasce um mapa novo: até o estilo
+      // dele carregar, os outros efeitos não podem acrescentar camadas.
+      styleReadyRef.current = false;
     };
   }, []);
 
