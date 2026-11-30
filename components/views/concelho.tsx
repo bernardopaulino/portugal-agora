@@ -12,7 +12,8 @@ import type { ForecastDay, LocalForecast } from "@/lib/sources/ipma-forecast";
 import type { StationObservation } from "@/lib/sources/ipma-observations";
 import { fireRiskLabels } from "@/lib/sources/labels";
 import { maxSeverity, type SourceResult } from "@/lib/sources/types";
-import { riskLevel, warningTypes } from "@/lib/state/bulletin";
+import { riskLevel } from "@/lib/state/topics";
+import { warningTypes } from "@/lib/state/warnings";
 import { districtShownLevel } from "@/lib/state/levels";
 import { formatNumber } from "@/lib/time/format";
 

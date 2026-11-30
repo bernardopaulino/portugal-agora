@@ -2,7 +2,7 @@ import type { District } from "@/data/districts";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/locales";
 import type { CountryState } from "@/lib/state/aggregate";
-import { groupWarnings } from "@/lib/state/bulletin";
+import { groupWarnings } from "@/lib/state/warnings";
 import { capitalize } from "@/lib/time/format";
 
 import { absoluteTime, escapeXml, rssDocument, type FeedItem } from "./rss";

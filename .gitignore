@@ -57,3 +57,6 @@ next-env.d.ts
 .impeccable/review/
 .impeccable/live/
 .impeccable/questions/
+
+# Cópias de trabalho locais dos agentes (git worktree)
+/.claude/worktrees/

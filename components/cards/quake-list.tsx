@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { useHighlightNew } from "@/lib/hooks/live-highlight";
 import { useI18n } from "@/lib/i18n/client";
 import type { EarthquakeEvent } from "@/lib/sources/types";
-import { isNotableQuake } from "@/lib/state/bulletin";
+import { isNotableQuake } from "@/lib/state/topics";
 import { capitalize, formatDayTime, formatNumber } from "@/lib/time/format";
 
 import { EmptyState } from "@/components/status/section";
