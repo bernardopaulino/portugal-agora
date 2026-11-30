@@ -9,19 +9,19 @@ import { HISTORY_ORDER } from "@/lib/history/points";
 import type { CountryState } from "@/lib/state/aggregate";
 import { PENDING_STATE } from "@/lib/state/pending";
 
-import { PageHead } from "./boletim/page-head";
-import { AirQualitySummary } from "./cards/air-uv";
-import { FireList } from "./cards/fire-list";
-import { FireRiskSummary } from "./cards/fire-risk";
-import { QuakeList } from "./cards/quake-list";
-import { WarningGroups } from "./cards/warning-groups";
-import { FeedLink } from "./cards/feed-link";
-import { HotspotsSection } from "./cards/hotspots";
-import { FiresHistorySection, WarningsHistorySection } from "./history/history-sections";
-import { NationalYearSection } from "./history/year-history";
-import type { LayerId } from "./map/layers";
-import { MapPanel } from "./map/map-panel";
-import { EmptyState, Section } from "./status/section";
+import { PageHead } from "@/components/boletim/page-head";
+import { AirQualitySummary } from "@/components/cards/air-uv";
+import { FireList } from "@/components/cards/fire-list";
+import { FireRiskSummary } from "@/components/cards/fire-risk";
+import { QuakeList } from "@/components/cards/quake-list";
+import { WarningGroups } from "@/components/cards/warning-groups";
+import { FeedLink } from "@/components/cards/feed-link";
+import { HotspotsSection } from "@/components/cards/hotspots";
+import { FiresHistorySection, WarningsHistorySection } from "@/components/history/history-sections";
+import { NationalYearSection } from "@/components/history/year-history";
+import type { LayerId } from "@/components/map/layers";
+import { MapPanel } from "@/components/map/map-panel";
+import { EmptyState, Section } from "@/components/status/section";
 
 /*
  * As páginas de cada tema (avisos, incêndios, sismos, risco e ar). Cada

@@ -4,7 +4,7 @@ import table from "./dico.json";
 /*
  * Os 308 concelhos (CAOP 2025): código DICO, nome, distrito, slug do endereço
  * (/lisboa/sintra) e um ponto central para as distâncias (sismos perto,
- * estação mais próxima). Os pontos vêm de scripts/build-concelhos.mjs.
+ * estação mais próxima). Os pontos vêm de scripts/data/build-concelhos.mjs.
  */
 
 export interface Concelho {

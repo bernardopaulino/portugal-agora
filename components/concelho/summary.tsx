@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { useI18n } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
-import { SeverityBadge, type Level } from "./status/severity";
+import { SeverityBadge, type Level } from "@/components/status/severity";
 
 /*
  * O resumo da página do concelho: um mosaico por tema (avisos, risco de

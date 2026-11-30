@@ -2,7 +2,7 @@ import "server-only";
 
 import type { z } from "zod";
 
-import { env } from "@/lib/env";
+import { env } from "@/lib/config/env";
 import { buildUserAgent } from "@/lib/http/user-agent";
 
 export class SourceError extends Error {

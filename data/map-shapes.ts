@@ -1,4 +1,4 @@
-// Gerado por scripts/build-map-shapes.mjs a partir de public/geo/distritos.json (CAOP 2025, DGT). Não editar à mão.
+// Gerado por scripts/data/build-map-shapes.mjs a partir de public/geo/distritos.json (CAOP 2025, DGT). Não editar à mão.
 import type { Region } from "./districts";
 
 export interface MapShape {

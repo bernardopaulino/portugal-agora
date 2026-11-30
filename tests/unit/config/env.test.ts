@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { features, parseEnv, redisCredentials } from "@/lib/env";
+import { features, parseEnv, redisCredentials } from "@/lib/config/env";
 
 describe("parseEnv", () => {
   it("aceita um ambiente vazio e aplica o URL por defeito", () => {

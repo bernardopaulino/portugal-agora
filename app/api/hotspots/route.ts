@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 
-import { env } from "@/lib/env";
+import { env } from "@/lib/config/env";
 import { getHotspots } from "@/lib/sources/registry";
 
 /**

@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
-import { env } from "@/lib/env";
+import { env } from "@/lib/config/env";
 import { fetchJsonIfChanged, SourceError, type Validators } from "@/lib/http/fetch-json";
 
 import { FOGOS_ACTIVE_URL, fogosSchema, normalizeFires } from "./fogos";

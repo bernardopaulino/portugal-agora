@@ -46,41 +46,78 @@ Todas as páginas vivem em `app/[lang]/`, com um layout raiz por idioma. O `prox
 ## Estrutura
 
 ```
-app/                    rotas de API, sitemap, robots, manifest, ícones
-  [lang]/               todas as páginas, em pt e en
-    avisos/ incendios/ sismos/ risco/    páginas nacionais de cada tema
-    [distrito]/         resumo do distrito (generateStaticParams)
-      avisos/ incendios/ sismos/ risco/  páginas do tema no distrito
-    fontes/ privacidade/ sobre/
-  api/state/            estado agregado do país
-  api/sources/[id]/     dados normalizados de uma fonte (transparência/depuração)
-  api/health/           estado do serviço (sempre 200 se o servidor responde)
-  api/health/sources/   frescura de cada fonte: 200 ou 503, para a monitorização
-proxy.ts                idioma na raiz (pt) ou em /en
+app/                      só rotas: páginas finas que montam uma vista, APIs, sitemap, robots, manifest, ícones
+  [lang]/                 todas as páginas, em pt e en
+    avisos/ incendios/ sismos/ risco/      páginas nacionais de cada tema (+ rss/)
+    [distrito]/           resumo do distrito (generateStaticParams)
+      avisos/ incendios/ sismos/ risco/    páginas do tema no distrito (+ rss/)
+      [concelho]/         página de cada concelho
+    emergencia/ fontes/ privacidade/ sobre/
+  api/
+    state/                estado agregado do país
+    sources/[id]/         dados normalizados de uma fonte (transparência/depuração)
+    weather/ forecast/ clima/ hotspots/    tempo, previsões, clima e satélite, pedidos à parte
+    history/              histórico de avisos e incêndios
+    push/                 subscrições das notificações
+    cron/tick/            chamado pelo agendador externo (QStash)
+    health/               estado do serviço; health/sources/ dá 200 ou 503 para a monitorização
+proxy.ts                  idioma na raiz (pt) ou em /en
+
 components/
-  boletim/              boletim nacional e do distrito, mapa SVG, previsão, cabeçalho das páginas
-  cards/                listas de avisos, incêndios, sismos, risco, ar e UV
-  map/                  mapa MapLibre e controlos
-  status/               secções, severidade, atribuição de fontes, hora relativa
-  layout/               cabeçalho e menu, seletor, logótipo, rodapé, tema, "perto de mim", offline
-  topic-views.tsx       páginas nacionais de cada tema
-  district-topic-views.tsx  páginas de cada tema num distrito
-data/                   distritos, concelhos (DICO), tipos de tempo, formas do mapa do boletim
-lib/
-  sources/              um adaptador por fonte + loaders com cache + registry
-  state/                agregação e frases ("no Porto e em Viana do Castelo")
-  i18n/                 idiomas, dicionários, tradução de termos, metadados
-  routes.ts             distrito e tema a partir do endereço
-  og/                   imagens de partilha (opengraph-image)
-  cache/                armazém das fontes no Redis e verificação do Redis para o /api/health
-  geo/ time/ http/      geometria, datas em pt-PT e en-GB, fetch robusto
-assets/fonts/           letras das imagens de partilha (Barlow Semi Condensed, Atkinson Hyperlegible Next; OFL)
-public/geo/             limites simplificados da CAOP 2025 (GeoJSON)
-public/icons/           ícones da app
-tests/unit/             testes com respostas reais das APIs (tests/fixtures)
-tests/e2e/              Playwright + auditoria de acessibilidade, em computador e telemóvel
-scripts/                worker do MapLibre (postinstall), formas do mapa do boletim e índice do relevo
+  views/                  uma vista por tipo de página: home, topic, district, district-topic, concelho
+  boletim/                boletim nacional e do distrito, mapa SVG, previsão, cabeçalho das páginas
+  cards/                  listas de avisos, incêndios, sismos, risco, ar e UV, chuva e seca
+  concelho/               peças só da página do concelho (mapa, resumo)
+  home/                   página inicial imersiva e "o meu sítio"
+  history/                histórico do último ano
+  map/                    mapa MapLibre, camadas e vista 3D dos sismos
+  scene/                  cena three.js de Portugal
+  layout/                 cabeçalho e menu, seletor, logótipo, rodapé, tema, "perto de mim", offline
+  status/                 secções, severidade, atribuição de fontes, hora relativa
+  push/ motion/ seo/      botão das notificações, transições, JSON-LD
+  ui/                     primitivas do shadcn/ui
+
+lib/                      lógica sem interface (os componentes importam daqui, nunca o contrário)
+  config/                 site.ts (URL e nome), env.ts (variáveis validadas com Zod), fonts.ts (next/font)
+  sources/                um adaptador por fonte + loaders com cache + registry
+  state/                  agregação, boletim e frases ("no Porto e em Viana do Castelo")
+  cache/                  armazém das fontes no Redis e verificação do Redis para o /api/health
+  cron/                   o que corre a cada tick: fontes em atraso, notificações, histórico
+  history/ push/          histórico no Redis; deteção de mudanças e envio das notificações
+  feeds/                  RSS de cada tema
+  hooks/                  hooks do browser (estado ao vivo, tempo, WebGL)
+  i18n/                   idiomas, dicionários, tradução de termos, metadados
+  og/                     imagens de partilha (opengraph-image)
+  geo/ time/ http/        geometria e projeção, datas em pt-PT e en-GB, fetch robusto
+  motion/                 animações de entrada
+  routes.ts               distrito e tema a partir do endereço
+  utils.ts                cn() (caminho exigido pelo shadcn, ver components.json)
+
+data/                     tabelas estáticas: distritos, concelhos (DICO), locais de previsão,
+                          tipos de tempo, formas do mapa (alguns gerados por scripts/data/)
+assets/fonts/             letras das imagens de partilha (Barlow Semi Condensed, Atkinson Hyperlegible Next; OFL)
+public/                   sw.js (service worker), geo/ (CAOP 2025, GeoJSON), icons/, fontes/ (logótipos)
+
+scripts/
+  data/                   geradores de data/ e public/geo/ (correr à mão quando muda a CAOP ou o IPMA)
+  ci/                     chamados pelo GitHub Actions: check-sources, warm-cache
+  install/                postinstall: copia o worker do MapLibre para public/maplibre
+
+tests/
+  unit/                   Vitest, uma pasta por pasta de lib/ (sources/, state/, geo/, ...)
+  fixtures/               respostas reais das APIs, usadas pelos testes
+  e2e/                    Playwright + auditoria de acessibilidade, em computador e telemóvel
+
+docs/                     arquitetura, funcionalidades, operação e capturas de ecrã
 ```
+
+### Onde pôr código novo
+
+- **Uma página nova**: a rota em `app/[lang]/...` só lê os parâmetros, gera os metadados e monta uma vista; a vista vai para `components/views/`.
+- **Uma peça usada em várias páginas** vai para a pasta do seu domínio (`cards/`, `boletim/`, `map/`...). Uma peça de uma só página fica junto das outras dessa página (como `components/concelho/`).
+- **Lógica sem interface** vai para `lib/`, na pasta do domínio; `lib/` não importa de `components/`.
+- **Uma fonte de dados nova**: o adaptador em `lib/sources/`, o loader em `lib/sources/loaders.ts`, o registo em `lib/sources/registry.ts` e o teste em `tests/unit/sources/` com uma resposta real em `tests/fixtures/`.
+- **Imports**: `@/...` entre pastas, `./...` só dentro da mesma pasta.
 
 ## Acrescentar ou mudar texto
 
@@ -88,12 +125,12 @@ Todo o texto do site está em `lib/i18n/dictionaries.ts`. Ao acrescentar uma fra
 
 ## Regenerar os limites administrativos
 
-Os ficheiros em `public/geo/` foram gerados a partir dos GeoPackages oficiais da CAOP 2025 (DGT), simplificados com `geopandas` (tolerância de 400 m para os distritos, 150 m para as ilhas e 250 m para os concelhos). Quando sair uma nova CAOP, basta repetir o processo com os ficheiros novos e depois correr `node scripts/build-map-shapes.mjs`, que gera as formas do mapa do boletim e do logótipo (`data/map-shapes.ts`). Nos Açores, o script aproxima os três grupos de ilhas (encolhe o mar entre eles) para as ilhas caberem maiores na caixa; a mesma conversão é usada para pôr os sismos no sítio certo.
+Os ficheiros em `public/geo/` foram gerados a partir dos GeoPackages oficiais da CAOP 2025 (DGT), simplificados com `geopandas` (tolerância de 400 m para os distritos, 150 m para as ilhas e 250 m para os concelhos). Quando sair uma nova CAOP, basta repetir o processo com os ficheiros novos e depois correr `node scripts/data/build-map-shapes.mjs`, que gera as formas do mapa do boletim e do logótipo (`data/map-shapes.ts`). Nos Açores, o script aproxima os três grupos de ilhas (encolhe o mar entre eles) para as ilhas caberem maiores na caixa; a mesma conversão é usada para pôr os sismos no sítio certo.
 
 ## Regenerar o índice do relevo
 
 A Mapterhorn responde 404 aos tiles só de mar, e o browser mostra cada 404 como um erro na consola. Por isso o mapa só pede os tiles que existem, segundo `public/geo/relief-tiles.json` (os tiles com relevo à volta de Portugal, ao zoom 12, gerados a partir do índice de cobertura público da Mapterhorn), e usa um tile plano para o resto. Quando a Mapterhorn acrescentar fontes:
 
 ```bash
-npm install --no-save pmtiles && node scripts/build-relief-index.mjs
+npm install --no-save pmtiles && node scripts/data/build-relief-index.mjs
 ```

@@ -4,7 +4,7 @@ import { connection } from "next/server";
 
 import { getRedis } from "@/lib/cache/redis";
 import { runTick } from "@/lib/cron/tick";
-import { env } from "@/lib/env";
+import { env } from "@/lib/config/env";
 
 /*
  * Chamado com o CRON_SECRET (cabeçalho Authorization: Bearer) por um

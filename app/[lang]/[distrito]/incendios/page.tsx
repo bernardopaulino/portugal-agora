@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { DistrictFiresView } from "@/components/district-topic-views";
+import { DistrictFiresView } from "@/components/views/district-topic";
 import { JsonLd, breadcrumbJsonLd } from "@/components/seo/json-ld";
 import { districts, getDistrict } from "@/data/districts";
 import { getDictionary } from "@/lib/i18n/dictionaries";

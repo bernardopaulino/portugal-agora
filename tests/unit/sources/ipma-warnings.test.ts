@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import raw from "../fixtures/ipma-warnings.json";
+import raw from "../../fixtures/ipma-warnings.json";
 import { ipmaWarningsSchema, normalizeWarnings } from "@/lib/sources/ipma-warnings";
 
 const parsed = ipmaWarningsSchema.parse(raw);

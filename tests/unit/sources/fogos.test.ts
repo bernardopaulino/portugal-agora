@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import raw from "../fixtures/fogos-active.json";
+import raw from "../../fixtures/fogos-active.json";
 import { fireSeverity, fogosSchema, normalizeFires, tidyPlaceName } from "@/lib/sources/fogos";
 
 describe("normalizeFires", () => {

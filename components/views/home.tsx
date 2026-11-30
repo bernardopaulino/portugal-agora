@@ -1,6 +1,6 @@
 "use client";
 
-import { ImmersiveHome } from "./home/immersive-home";
+import { ImmersiveHome } from "@/components/home/immersive-home";
 
 /**
  * A página inicial: o país em 3D e o boletim por cima; ao descer, um

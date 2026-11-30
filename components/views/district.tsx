@@ -7,7 +7,7 @@ import { useLiveState } from "@/lib/hooks/live-state";
 import type { ForecastDay } from "@/lib/sources/ipma-forecast";
 import type { SourceResult } from "@/lib/sources/types";
 
-import { DistrictStage } from "./boletim/district-stage";
+import { DistrictStage } from "@/components/boletim/district-stage";
 
 const forecastFetcher = async (url: string): Promise<SourceResult<ForecastDay[]>> => {
   const response = await fetch(url);

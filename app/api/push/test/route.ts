@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { features } from "@/lib/env";
+import { features } from "@/lib/config/env";
 import { getDistrict } from "@/data/districts";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { localePath } from "@/lib/i18n/locales";

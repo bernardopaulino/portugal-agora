@@ -31,7 +31,7 @@ import { RELIEF_TILES, registerReliefProtocol } from "./relief";
 type Feature = GeoJSON.Feature<GeoJSON.Geometry, Record<string, unknown>>;
 type Collection = GeoJSON.FeatureCollection<GeoJSON.Geometry, Record<string, unknown>>;
 
-// O worker do MapLibre v6 é servido a partir de public/maplibre/ (ver scripts/copy-maplibre-worker.mjs).
+// O worker do MapLibre v6 é servido a partir de public/maplibre/ (ver scripts/install/copy-maplibre-worker.mjs).
 setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
 
 const STYLE = {

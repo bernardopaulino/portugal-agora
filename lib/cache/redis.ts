@@ -2,7 +2,7 @@ import "server-only";
 
 import { Redis } from "@upstash/redis";
 
-import { redisCredentials } from "@/lib/env";
+import { redisCredentials } from "@/lib/config/env";
 
 let client: Redis | null | undefined;
 

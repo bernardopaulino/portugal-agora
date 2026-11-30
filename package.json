@@ -13,7 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run lint && npm run typecheck && npm run format:check && npm run test",
-    "postinstall": "node scripts/copy-maplibre-worker.mjs",
+    "postinstall": "node scripts/install/copy-maplibre-worker.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
