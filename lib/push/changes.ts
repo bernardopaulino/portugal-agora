@@ -3,7 +3,7 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { localePath, type Locale } from "@/lib/i18n/locales";
 import type { EarthquakeEvent, FireEvent, Severity } from "@/lib/sources/types";
 import type { CountryState } from "@/lib/state/aggregate";
-import { warningTypes } from "@/lib/state/bulletin";
+import { warningTypes } from "@/lib/state/warnings";
 import { formatNumber, formatTime } from "@/lib/time/format";
 
 /*

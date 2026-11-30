@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { useI18n } from "@/lib/i18n/client";
-import type { Topic } from "@/lib/state/bulletin";
+import type { Topic } from "@/lib/state/topics";
 import { cn } from "@/lib/utils";
 
 import { levels, type Level } from "@/components/status/severity";

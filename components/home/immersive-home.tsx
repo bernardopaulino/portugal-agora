@@ -16,15 +16,8 @@ import { countryLevel, levelsByDistrict } from "@/lib/state/levels";
 import { districtRisk, mapMarkers, sceneMarkers } from "@/lib/state/markers";
 import { PENDING_STATE } from "@/lib/state/pending";
 import { topicPage } from "@/lib/routes";
-import {
-  countryHeadline,
-  districtCaption,
-  isNotableQuake,
-  nationalCaption,
-  nationalTopics,
-  type Topic,
-  type TopicId,
-} from "@/lib/state/bulletin";
+import { countryHeadline, districtCaption, nationalCaption } from "@/lib/state/bulletin";
+import { isNotableQuake, nationalTopics, type Topic, type TopicId } from "@/lib/state/topics";
 import { capitalize, formatDayTime, formatNumber } from "@/lib/time/format";
 import { cn } from "@/lib/utils";
 

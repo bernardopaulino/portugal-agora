@@ -10,7 +10,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { reveal } from "@/lib/motion/reveal";
 import { severityRank, type WarningEvent } from "@/lib/sources/types";
-import { groupWarnings, type WarningGroup } from "@/lib/state/bulletin";
+import { groupWarnings, type WarningGroup } from "@/lib/state/warnings";
 import { capitalize, formatRange } from "@/lib/time/format";
 
 import { EmptyState } from "@/components/status/section";

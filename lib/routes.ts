@@ -1,6 +1,6 @@
 import { getConcelho } from "@/data/concelhos";
 import { getDistrict } from "@/data/districts";
-import type { TopicId } from "@/lib/state/bulletin";
+import type { TopicId } from "@/lib/state/topics";
 
 /**
  * Separa um caminho (sem idioma) no distrito, no concelho e no tema:

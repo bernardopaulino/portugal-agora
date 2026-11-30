@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { fireDataRegions, fireRiskRegions, getDistrict } from "@/data/districts";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { CountryState } from "@/lib/state/aggregate";
-import { districtTopics } from "@/lib/state/bulletin";
+import { districtTopics } from "@/lib/state/topics";
 
 const pt = getDictionary("pt");
 const en = getDictionary("en");

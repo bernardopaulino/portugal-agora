@@ -41,6 +41,8 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Worker do MapLibre copiado no postinstall (código de terceiros, minificado).
     "public/maplibre/**",
+    // Cópias de trabalho locais dos agentes (git worktree).
+    ".claude/**",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
