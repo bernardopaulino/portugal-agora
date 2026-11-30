@@ -4,10 +4,11 @@ import { useState, type PointerEvent } from "react";
 
 import type { HistoryPoint } from "@/lib/history/points";
 import { useNow } from "@/lib/hooks/external";
+import { HISTORY_RANGES, useHistory, type HistoryRange } from "@/lib/hooks/history";
 import { useI18n } from "@/lib/i18n/client";
+import { formatStamp } from "@/lib/time/format";
 
-import { Chip } from "../status/chip";
-import { formatStamp, RANGES, useHistory, type HistoryRange } from "./level-history";
+import { Chip } from "@/components/status/chip";
 
 /*
  * Incêndios ativos no país ao longo do período: uma linha de 2 px, eixo
@@ -43,7 +44,7 @@ export function FireHistory() {
   if (points.length < 2) return <p className="text-base text-ink-2">{t.history.starting}</p>;
 
   const end = Math.max(now, Date.parse(points[points.length - 1]!.t));
-  const start = end - RANGES[range];
+  const start = end - HISTORY_RANGES[range];
   const shown = points.filter((p) => Date.parse(p.t) >= start);
   const known = shown.filter((p): p is HistoryPoint & { f: number } => p.f !== null);
   if (known.length === 0) return null;
@@ -67,7 +68,7 @@ export function FireHistory() {
   return (
     <div className="flex flex-col gap-4">
       <div role="radiogroup" aria-label={t.history.range} className="flex flex-wrap gap-2">
-        {(Object.keys(RANGES) as HistoryRange[]).map((r) => (
+        {(Object.keys(HISTORY_RANGES) as HistoryRange[]).map((r) => (
           <Chip key={r} role="radio" pressed={range === r} onClick={() => setRange(r)}>
             {t.history.ranges[r]}
           </Chip>

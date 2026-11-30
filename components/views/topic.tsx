@@ -19,7 +19,7 @@ import { FeedLink } from "@/components/cards/feed-link";
 import { HotspotsSection } from "@/components/cards/hotspots";
 import { FiresHistorySection, WarningsHistorySection } from "@/components/history/history-sections";
 import { NationalYearSection } from "@/components/history/year-history";
-import type { LayerId } from "@/components/map/layers";
+import type { LayerId } from "@/lib/map/layers";
 import { MapPanel } from "@/components/map/map-panel";
 import { EmptyState, Section } from "@/components/status/section";
 

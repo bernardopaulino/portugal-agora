@@ -1,5 +1,6 @@
 import { getConcelho } from "@/data/concelhos";
 import { getDistrict } from "@/data/districts";
+import type { TopicId } from "@/lib/state/bulletin";
 
 /**
  * Separa um caminho (sem idioma) no distrito, no concelho e no tema:
@@ -68,3 +69,12 @@ export function isKnownPage(path: string): boolean {
   if (concelho) return true;
   return IN_DISTRICT.has(topic);
 }
+
+/** Página de cada linha do boletim nacional (o ar fica na página do risco). */
+export const topicPage: Record<TopicId, string> = {
+  avisos: "/avisos",
+  incendios: "/incendios",
+  sismos: "/sismos",
+  risco: "/risco",
+  ar: "/risco",
+};

@@ -5,8 +5,8 @@ import { useI18n } from "@/lib/i18n/client";
 import type { AirQualityReading, UvReading } from "@/lib/sources/types";
 import { formatNumber, localDate } from "@/lib/time/format";
 
-import { EmptyState } from "../status/section";
-import { SeverityBadge } from "../status/severity";
+import { EmptyState } from "@/components/status/section";
+import { SeverityBadge } from "@/components/status/severity";
 
 /** Na página do risco: só as capitais com qualidade do ar moderada ou pior. */
 export function AirQualitySummary({ readings }: { readings: AirQualityReading[] }) {

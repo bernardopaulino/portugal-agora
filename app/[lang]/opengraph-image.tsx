@@ -5,7 +5,7 @@ import { isLocale } from "@/lib/i18n/locales";
 import { safeOgImage, statusCard } from "@/lib/og/card";
 import { countryHeadline } from "@/lib/state/bulletin";
 import { getState } from "@/lib/state/get-state";
-import { levelsByDistrict } from "@/lib/og/text";
+import { countryLevel, levelsByDistrict } from "@/lib/state/levels";
 
 export const alt = "Portugal Agora";
 export const size = { width: 1200, height: 630 };
@@ -23,7 +23,7 @@ export default async function Image({ params }: { params: Promise<{ lang: string
   return safeOgImage(async () => {
     const state = await getState();
     return statusCard({
-      level: state.levelKnown ? state.level : "unknown",
+      level: countryLevel(state),
       place: t.site.wholeCountry,
       headline: countryHeadline(state.levelKnown, state.districts, t),
       generatedAt: state.generatedAt,

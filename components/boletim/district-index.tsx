@@ -2,12 +2,13 @@
 
 import { districts } from "@/data/districts";
 import type { CountryState } from "@/lib/state/aggregate";
+import { districtShownLevel } from "@/lib/state/levels";
 import { severityRank } from "@/lib/sources/types";
 import { useI18n } from "@/lib/i18n/client";
 import { reveal } from "@/lib/motion/reveal";
 import { cn } from "@/lib/utils";
 
-import { levels } from "../status/severity";
+import { levels } from "@/components/status/severity";
 import { levelBlock } from "./parts";
 
 /**
@@ -19,7 +20,7 @@ export function DistrictIndex({ state }: { state: CountryState }) {
   const rows = districts
     .map((d) => ({
       district: d,
-      level: state.levelKnown ? (state.districts[d.slug]?.level ?? "none") : ("unknown" as const),
+      level: districtShownLevel(state, d.slug),
     }))
     .sort(
       (a, b) =>

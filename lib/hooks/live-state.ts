@@ -5,8 +5,8 @@ import useSWR from "swr";
 
 import type { Region } from "@/data/districts";
 import { getDistrict } from "@/data/districts";
-import type { Selection } from "@/components/cards/types";
-import type { LayerId } from "@/components/map/layers";
+import type { Selection } from "@/lib/selection";
+import type { LayerId } from "@/lib/map/layers";
 import type { CountryState } from "@/lib/state/aggregate";
 import { takeEarlyState } from "@/lib/state/early-fetch";
 

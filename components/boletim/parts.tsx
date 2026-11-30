@@ -6,7 +6,7 @@ import { useI18n } from "@/lib/i18n/client";
 import type { Topic } from "@/lib/state/bulletin";
 import { cn } from "@/lib/utils";
 
-import { levels, type Level } from "../status/severity";
+import { levels, type Level } from "@/components/status/severity";
 
 /** Fundo e texto de cada nível nas legendas (cor + ícone + palavra). */
 export const levelBlock: Record<Level, string> = {

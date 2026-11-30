@@ -9,8 +9,8 @@ import { useResolvedTheme } from "@/lib/hooks/external";
 import { useI18n } from "@/lib/i18n/client";
 import { formatLongDate } from "@/lib/time/format";
 
-import { Section } from "../status/section";
-import { mapColors } from "../status/severity";
+import { Section } from "@/components/status/section";
+import { mapColors } from "@/components/status/severity";
 
 /*
  * O histórico longo dos avisos: um quadrado por dia (o nível mais alto do

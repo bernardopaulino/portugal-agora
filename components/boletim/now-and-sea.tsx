@@ -11,7 +11,7 @@ import type { SeaSpot } from "@/lib/sources/ipma-sea";
 import type { SourceResult } from "@/lib/sources/types";
 import { formatNumber, formatTime, formatWeekday, localDate } from "@/lib/time/format";
 
-import { SourceLine } from "../status/source-line";
+import { SourceLine } from "@/components/status/source-line";
 
 /*
  * Depois da previsão, o que se vê agora: a estação do IPMA mais próxima da

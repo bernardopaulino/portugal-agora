@@ -22,8 +22,8 @@ import { cameraDuration, prefersReducedMotion } from "@/lib/hooks/webgl";
 import { useI18n } from "@/lib/i18n/client";
 import type { EarthquakeEvent } from "@/lib/sources/types";
 
-import { isSameSelection, type OnSelect, type Selection } from "../cards/types";
-import { mapColors } from "../status/severity";
+import { isSameSelection, type OnSelect, type Selection } from "@/lib/selection";
+import { mapColors } from "@/components/status/severity";
 
 /*
  * Vista "Profundidade" do mapa dos sismos: um bloco de crosta da região,

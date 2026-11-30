@@ -21,11 +21,11 @@ import { cameraDuration } from "@/lib/hooks/webgl";
 import type { CountryState } from "@/lib/state/aggregate";
 import { formatNumber } from "@/lib/time/format";
 
-import { riskColors } from "../cards/fire-risk";
-import { isSameSelection, type OnSelect, type Selection } from "../cards/types";
+import { riskColors } from "@/components/cards/fire-risk";
+import { isSameSelection, type OnSelect, type Selection } from "@/lib/selection";
 import { useResolvedTheme } from "@/lib/hooks/external";
-import { mapColors } from "../status/severity";
-import type { LayerId, RiskDay } from "./layers";
+import { mapColors } from "@/components/status/severity";
+import type { LayerId, RiskDay } from "@/lib/map/layers";
 import { RELIEF_TILES, registerReliefProtocol } from "./relief";
 
 type Feature = GeoJSON.Feature<GeoJSON.Geometry, Record<string, unknown>>;

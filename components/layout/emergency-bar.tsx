@@ -5,16 +5,8 @@ import Link from "next/link";
 
 import { useLiveState } from "@/lib/hooks/live-state";
 import { useI18n } from "@/lib/i18n/client";
-import type { CountryState } from "@/lib/state/aggregate";
+import { isBadDay } from "@/lib/state/levels";
 import { cn } from "@/lib/utils";
-
-/** Um dia mau: aviso vermelho em algum distrito ou um incêndio que a ANEPC assinala como importante. */
-export function isBadDay(state: CountryState | null): boolean {
-  if (!state) return false;
-  const red = state.levelKnown && state.level === "red";
-  const majorFire = (state.fires.data ?? []).some((f) => f.active && f.severity === "red");
-  return red || majorFire;
-}
 
 /**
  * A barra do 112, em todas as páginas, com "O que fazer" (a página de

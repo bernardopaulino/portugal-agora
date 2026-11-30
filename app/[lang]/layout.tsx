@@ -16,7 +16,7 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { intlLocale, isLocale, locales } from "@/lib/i18n/locales";
 import { earlyStateScript } from "@/lib/state/early-fetch";
 
-import "../globals.css";
+import "@/app/globals.css";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));

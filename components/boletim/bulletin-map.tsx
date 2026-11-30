@@ -1,13 +1,12 @@
 "use client";
 
-import { getDistrict, type Region } from "@/data/districts";
+import { getDistrict } from "@/data/districts";
 import { MAP_VIEWBOX, mapFrames, mapShapes, projectPoint } from "@/data/map-shapes";
-import type { Severity } from "@/lib/sources/types";
 import { useI18n } from "@/lib/i18n/client";
+import type { MapLevel } from "@/lib/state/levels";
+import type { MapMarker } from "@/lib/state/markers";
 import { cn } from "@/lib/utils";
 import { useRef } from "react";
-
-export type MapLevel = Severity | "unknown";
 
 const fill: Record<MapLevel, string> = {
   none: "var(--land-none)",
@@ -16,15 +15,6 @@ const fill: Record<MapLevel, string> = {
   red: "var(--land-red)",
   unknown: "var(--land-unknown)",
 };
-
-export interface MapMarker {
-  id: string;
-  kind: "fire" | "quake";
-  coordinates: [number, number];
-  region: Region;
-  /** Magnitude, para o tamanho do círculo dos sismos. */
-  magnitude?: number;
-}
 
 /**
  * Pictograma de aviso, com forma própria por nível (nunca só a cor):

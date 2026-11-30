@@ -7,9 +7,9 @@ import { useI18n } from "@/lib/i18n/client";
 import type { FireEvent } from "@/lib/sources/types";
 import { formatDayTime } from "@/lib/time/format";
 
-import { EmptyState } from "../status/section";
+import { EmptyState } from "@/components/status/section";
 import { EventRow } from "./row";
-import type { OnSelect, Selection } from "./types";
+import type { OnSelect, Selection } from "@/lib/selection";
 
 export function FireList({
   fires,

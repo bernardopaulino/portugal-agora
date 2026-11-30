@@ -2,18 +2,24 @@
 
 import Link from "next/link";
 import { useState, type PointerEvent } from "react";
-import useSWR from "swr";
 
 import { getDistrict } from "@/data/districts";
 import { levelAt, levelSpans, type HistoryLevel, type HistoryPoint } from "@/lib/history/points";
 import { useNow, useResolvedTheme } from "@/lib/hooks/external";
+import { HISTORY_RANGES, useHistory, type HistoryRange } from "@/lib/hooks/history";
 import { useI18n } from "@/lib/i18n/client";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/locales";
-import { capitalize, formatTime, localDate } from "@/lib/time/format";
+import {
+  capitalize,
+  formatDuration,
+  formatShortDay,
+  formatStamp,
+  formatTime,
+} from "@/lib/time/format";
 
-import { Chip } from "../status/chip";
-import { mapColors } from "../status/severity";
+import { Chip } from "@/components/status/chip";
+import { mapColors } from "@/components/status/severity";
 
 /*
  * Histórico dos avisos: uma faixa por distrito, com o nível ao longo das
@@ -24,51 +30,6 @@ import { mapColors } from "../status/severity";
  */
 
 const HOUR = 3_600_000;
-export const RANGES = { day: 24 * HOUR, week: 7 * 24 * HOUR } as const;
-export type HistoryRange = keyof typeof RANGES;
-
-interface HistoryResponse {
-  order: string[];
-  points: HistoryPoint[];
-}
-
-const fetcher = async (url: string): Promise<HistoryResponse> => {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  return response.json();
-};
-
-/** Pontos do histórico, renovados a cada ~12 min. */
-export function useHistory() {
-  const { data } = useSWR("/api/history", fetcher, { refreshInterval: 10 * 60_000 });
-  return data?.points ?? null;
-}
-
-export function formatDuration(ms: number, t: Dictionary): string {
-  const minutes = Math.round(ms / 60_000);
-  const days = Math.floor(minutes / 1440);
-  const hours = Math.floor((minutes % 1440) / 60);
-  if (days > 0)
-    return hours > 0 ? `${t.history.days(days)} ${t.history.hours(hours)}` : t.history.days(days);
-  if (hours > 0) return t.history.hours(hours);
-  return t.history.minutes(Math.max(minutes, 10));
-}
-
-const SHORT_DAYS: Record<Locale, string[]> = {
-  pt: ["dom.", "seg.", "ter.", "qua.", "qui.", "sex.", "sáb."],
-  en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-};
-
-/** "seg. 2" (ou "Mon 2"), na hora de Lisboa. */
-export function formatShortDay(ms: number, locale: Locale): string {
-  const date = new Date(`${localDate(new Date(ms).toISOString())}T12:00:00Z`);
-  return `${SHORT_DAYS[locale][date.getUTCDay()]} ${date.getUTCDate()}`;
-}
-
-/** "dom. 8, 14:20" (ou "Sun 8, 14:20"). */
-export function formatStamp(ms: number, locale: Locale): string {
-  return `${formatShortDay(ms, locale)}, ${formatTime(new Date(ms).toISOString())}`;
-}
 
 function clipSpans(points: HistoryPoint[], slug: string, start: number, end: number) {
   return levelSpans(points, slug, new Date(end).toISOString())
@@ -213,7 +174,7 @@ export function LevelHistory({
   if (points.length < 2) return <p className="text-base text-ink-2">{t.history.starting}</p>;
 
   const end = Math.max(now, Date.parse(points[points.length - 1]!.t));
-  const start = end - RANGES[range];
+  const start = end - HISTORY_RANGES[range];
   const firstMs = Date.parse(points[0]!.t);
 
   const hoverPoint = hover
@@ -223,7 +184,7 @@ export function LevelHistory({
   return (
     <div className="flex flex-col gap-4">
       <div role="radiogroup" aria-label={t.history.range} className="flex flex-wrap gap-2">
-        {(Object.keys(RANGES) as HistoryRange[]).map((r) => (
+        {(Object.keys(HISTORY_RANGES) as HistoryRange[]).map((r) => (
           <Chip key={r} role="radio" pressed={range === r} onClick={() => onRange(r)}>
             {t.history.ranges[r]}
           </Chip>

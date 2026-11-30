@@ -7,8 +7,8 @@ import type { District } from "@/data/districts";
 import { useStoredValue, writeStorage } from "@/lib/hooks/external";
 import { useI18n } from "@/lib/i18n/client";
 
-import { Chip } from "../status/chip";
-import { Section } from "../status/section";
+import { Chip } from "@/components/status/chip";
+import { Section } from "@/components/status/section";
 
 /*
  * Notificações de avisos de um distrito (web push). Uma subscrição por

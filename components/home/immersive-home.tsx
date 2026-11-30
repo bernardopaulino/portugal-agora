@@ -7,14 +7,15 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { districts, getDistrict } from "@/data/districts";
-import { districtOfDico } from "@/data/dico-district";
-import { projectPoint } from "@/data/map-shapes";
 import { useLiveState } from "@/lib/hooks/live-state";
 import { useWebGLEnhancement } from "@/lib/hooks/webgl";
 import { useI18n } from "@/lib/i18n/client";
 import { severityRank } from "@/lib/sources/types";
 import type { CountryState } from "@/lib/state/aggregate";
+import { countryLevel, levelsByDistrict } from "@/lib/state/levels";
+import { districtRisk, mapMarkers, sceneMarkers } from "@/lib/state/markers";
 import { PENDING_STATE } from "@/lib/state/pending";
+import { topicPage } from "@/lib/routes";
 import {
   countryHeadline,
   districtCaption,
@@ -29,45 +30,17 @@ import { cn } from "@/lib/utils";
 
 import { MyPlace } from "./my-place";
 
-import { BulletinMap } from "../boletim/bulletin-map";
-import { startNavigationFeedback } from "../layout/navigation-progress";
-import { DistrictIndex } from "../boletim/district-index";
-import { BulletinStamp, mapLevels, mapMarkers, topicPage } from "../boletim/national-stage";
-import { LevelMark, LowerThird, MapLegend, TopicList } from "../boletim/parts";
-import { FireRiskSummary } from "../cards/fire-risk";
-import type { SceneFire, SceneQuake } from "../scene/portugal-scene";
-import { Section } from "../status/section";
-import { SeverityBadge } from "../status/severity";
+import { BulletinMap } from "@/components/boletim/bulletin-map";
+import { startNavigationFeedback } from "@/components/layout/navigation-progress";
+import { DistrictIndex } from "@/components/boletim/district-index";
+import { BulletinStamp } from "@/components/boletim/bulletin-stamp";
+import { LevelMark, LowerThird, MapLegend, TopicList } from "@/components/boletim/parts";
+import { FireRiskSummary } from "@/components/cards/fire-risk";
+import { Section } from "@/components/status/section";
+import { SeverityBadge } from "@/components/status/severity";
 
 // A cena (three) chega depois do primeiro desenho; até lá, e sem WebGL, fica o mapa SVG.
-const PortugalScene = dynamic(() => import("../scene/portugal-scene"), { ssr: false });
-
-/** Classe de risco de incêndio mais alta de hoje em cada distrito. */
-export function districtRisk(state: CountryState): Record<string, number> {
-  const out: Record<string, number> = {};
-  for (const [dico, value] of Object.entries(state.fireRisk.data?.today.byDico ?? {})) {
-    const slug = districtOfDico(dico);
-    if (slug) out[slug] = Math.max(out[slug] ?? 0, value);
-  }
-  return out;
-}
-
-/** Incêndios em curso e sismos sentidos no viewBox do boletim, para a cena. */
-export function sceneMarkers(state: CountryState, district?: string) {
-  const people = new Map((state.fires.data ?? []).map((f) => [f.id, f.operatives]));
-  const fires: SceneFire[] = [];
-  const quakes: SceneQuake[] = [];
-  for (const m of mapMarkers(state, district)) {
-    const [x, y] = projectPoint(m.coordinates, m.region);
-    const slug = (state.fires.data ?? []).find((f) => f.id === m.id)?.place.district;
-    if (m.kind === "fire") fires.push({ id: m.id, x, y, people: people.get(m.id) ?? 0, slug });
-    else {
-      const q = state.earthquakes.data?.find((e) => e.id === m.id);
-      quakes.push({ id: m.id, x, y, magnitude: m.magnitude ?? 2, slug: q?.place.district });
-    }
-  }
-  return { fires, quakes };
-}
+const PortugalScene = dynamic(() => import("@/components/scene/portugal-scene"), { ssr: false });
 
 /**
  * A página inicial: o país em 3D, fixo atrás da página, e um painel de
@@ -88,11 +61,11 @@ export function ImmersiveHome() {
   const [failed, setFailed] = useState(false);
   const scene = enhance && !failed;
 
-  const levels = mapLevels(state);
+  const levels = levelsByDistrict(state);
   const topics = nationalTopics(state, t);
   const reference = new Date(state.generatedAt);
   const caption = pointed ? districtCaption(state, pointed, t) : null;
-  const national = state.levelKnown ? state.level : "unknown";
+  const national = countryLevel(state);
   const { fires, quakes } = sceneMarkers(state);
   const pointedDistrict = pointed ? getDistrict(pointed) : undefined;
 

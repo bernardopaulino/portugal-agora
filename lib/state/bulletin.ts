@@ -6,6 +6,7 @@ import { severityRank, type Severity, type WarningEvent } from "@/lib/sources/ty
 import { formatNumber, formatRange } from "@/lib/time/format";
 
 import type { CountryState, DistrictStatus } from "./aggregate";
+import { districtShownLevel, type MapLevel } from "./levels";
 
 /**
  * O "boletim": o estado do país reduzido ao que se lê num relance.
@@ -238,7 +239,7 @@ export function nationalTopics(state: CountryState, t: Dictionary): Topic[] {
 export interface DistrictCaption {
   slug: string;
   name: string;
-  level: Severity | "unknown";
+  level: MapLevel;
   /** "Aviso laranja de tempo quente e trovoada" ou "Sem avisos". */
   line: string;
   activeFires: number;
@@ -252,8 +253,7 @@ export function districtCaption(
 ): DistrictCaption | null {
   const district = getDistrict(slug);
   if (!district) return null;
-  const status = state.districts[slug];
-  const level = state.levelKnown ? (status?.level ?? "none") : "unknown";
+  const level = districtShownLevel(state, slug);
   const own = (state.warnings.data ?? []).filter(
     (w) => w.place.district === slug && w.severity === level,
   );
@@ -268,7 +268,7 @@ export function districtCaption(
     name: t.districtName(district),
     level,
     line,
-    activeFires: status?.activeFires ?? 0,
+    activeFires: state.districts[slug]?.activeFires ?? 0,
   };
 }
 

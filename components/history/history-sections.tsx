@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 
+import { useHistory, type HistoryRange } from "@/lib/hooks/history";
 import { useI18n } from "@/lib/i18n/client";
 
-import { Section } from "../status/section";
+import { Section } from "@/components/status/section";
 import { FireHistory } from "./fire-history";
-import { LevelHistory, useHistory, type HistoryRange } from "./level-history";
+import { LevelHistory } from "./level-history";
 
 /*
  * Secções de histórico nas páginas de avisos e de incêndios. Sem histórico

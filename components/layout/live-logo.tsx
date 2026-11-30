@@ -1,6 +1,7 @@
 "use client";
 
 import { useLiveState } from "@/lib/hooks/live-state";
+import { countryLevel } from "@/lib/state/levels";
 
 import { LogoMark } from "./logo";
 
@@ -13,6 +14,5 @@ import { LogoMark } from "./logo";
  */
 export function LiveLogoMark({ className }: { className?: string }) {
   const state = useLiveState();
-  const level = !state ? "unknown" : state.levelKnown ? state.level : "unknown";
-  return <LogoMark level={level} className={className} />;
+  return <LogoMark level={countryLevel(state)} className={className} />;
 }

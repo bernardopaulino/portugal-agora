@@ -1,4 +1,5 @@
 import type { Region } from "@/data/districts";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { intlLocale, type Locale } from "@/lib/i18n/locales";
 
 const zoneFor = (region: Region = "continente") =>
@@ -168,4 +169,31 @@ export function formatNumber(value: number, digits = 1, locale: Locale = "pt"): 
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   }).format(value);
+}
+
+/** "2 dias 5 h", "3 h" ou "40 min" (nunca menos de 10 min: a resolução do histórico). */
+export function formatDuration(ms: number, t: Dictionary): string {
+  const minutes = Math.round(ms / 60_000);
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor((minutes % 1440) / 60);
+  if (days > 0)
+    return hours > 0 ? `${t.history.days(days)} ${t.history.hours(hours)}` : t.history.days(days);
+  if (hours > 0) return t.history.hours(hours);
+  return t.history.minutes(Math.max(minutes, 10));
+}
+
+const SHORT_DAYS: Record<Locale, string[]> = {
+  pt: ["dom.", "seg.", "ter.", "qua.", "qui.", "sex.", "sáb."],
+  en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+};
+
+/** "seg. 2" (ou "Mon 2"), na hora de Lisboa. */
+export function formatShortDay(ms: number, locale: Locale): string {
+  const date = new Date(`${localDate(new Date(ms).toISOString())}T12:00:00Z`);
+  return `${SHORT_DAYS[locale][date.getUTCDay()]} ${date.getUTCDate()}`;
+}
+
+/** "dom. 8, 14:20" (ou "Sun 8, 14:20"). */
+export function formatStamp(ms: number, locale: Locale): string {
+  return `${formatShortDay(ms, locale)}, ${formatTime(new Date(ms).toISOString())}`;
 }
