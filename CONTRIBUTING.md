@@ -7,7 +7,7 @@ Obrigado por querer ajudar. O Portugal Agora é um projeto pequeno e sem fins lu
 - **Sem monetização.** Nada de publicidade, donativos, afiliados ou rastreio: é uma condição dos termos do Fogos.pt e do IPMA.
 - **Dados oficiais.** O nível principal segue sempre a escala do IPMA, e cada número mostra de onde vem e de quando é.
 - **Para toda a gente.** Cada mudança na interface tem de manter o WCAG 2.2 AA, funcionar de 320 px a 1920 px, respeitar "reduzir movimento" e não depender só da cor.
-- **Português de Portugal** no código, nos commits e na documentação. Todo o texto do site está em `lib/i18n/dictionaries.ts` e cada frase nova vai nos dois idiomas (o TypeScript avisa se faltar).
+- **Português de Portugal** no código, nos commits e na documentação. Todo o texto do site está em `lib/i18n/dictionaries/` (`pt.ts` e `en.ts`) e cada frase nova vai nos dois idiomas (o TypeScript avisa se faltar).
 
 ## Como
 
