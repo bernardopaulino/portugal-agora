@@ -1,0 +1,201 @@
+/*
+ * Tokens do Portugal Agora: "Mission Control". O escuro é o tema da casa:
+ * um fundo quase preto onde o país em 3D é a única luz, com painéis de
+ * vidro por cima. O tema "Dia" é a mesma composição em claro. A cor viva
+ * continua a ser a severidade (os quatro níveis do IPMA); o ciano é só
+ * interação.
+ */
+:root {
+  --bg: #05080f;
+  --bg-2: #0a111d;
+  --surface: #0e1726;
+  --surface-2: #17243a;
+  --ink: #eef3f9;
+  --ink-2: #9cadc0;
+  --line: rgb(255 255 255 / 0.11);
+  --accent: #6fe3ff;
+  --accent-ink: #03141c;
+  --glow: rgb(111 227 255 / 0.32);
+
+  /* Vidro: painéis sobre a cena 3D. */
+  --glass: rgb(13 22 37 / 0.62);
+  --glass-strong: rgb(10 17 29 / 0.84);
+  --glass-line: rgb(255 255 255 / 0.1);
+  --glass-hi: rgb(255 255 255 / 0.14);
+  --shadow: 0 24px 60px -24px rgb(0 0 0 / 0.75);
+
+  /* O "palco" (cabeçalhos das páginas e boletim) é o mesmo fundo, sem faixa. */
+  --stage: transparent;
+  --stage-2: rgb(255 255 255 / 0.04);
+  --stage-ink: var(--ink);
+  --stage-ink-2: var(--ink-2);
+  --stage-line: rgb(255 255 255 / 0.12);
+  --stage-accent: var(--accent);
+  /* Distritos esbatidos na página de um distrito. */
+  --land-dim: #1c2b40;
+  --caption: var(--glass-strong);
+
+  /* Preenchimentos do mapa (escala do IPMA), fixos nos dois temas. */
+  --land-none: #4f9d63;
+  --land-yellow: #f2c200;
+  --land-orange: #f07f1a;
+  --land-red: #d7262b;
+  --land-unknown: #8797a3;
+  --land-info: #8fd6ff;
+  --fire: #ff5a2a;
+  /* Texto sobre as cores do mapa: escuro nos dois temas. */
+  --ink-on-land: #0a1d2e;
+
+  --sev-none: #4caf73;
+  --sev-none-bg: rgb(76 175 115 / 0.16);
+  --sev-none-ink: #a6e6bd;
+  --sev-yellow: #f2c230;
+  --sev-yellow-bg: rgb(242 194 48 / 0.16);
+  --sev-yellow-ink: #f7dc84;
+  --sev-orange: #f07a2e;
+  --sev-orange-bg: rgb(240 122 46 / 0.18);
+  --sev-orange-ink: #fbbf96;
+  --sev-red: #ef5350;
+  --sev-red-bg: rgb(239 83 80 / 0.18);
+  --sev-red-ink: #f9b3b2;
+  --sev-unknown: #8d9ba3;
+  --sev-unknown-bg: rgb(141 155 163 / 0.16);
+  --sev-unknown-ink: #cbd5db;
+
+  --radius: 1rem;
+
+  /* Mapeamento para os componentes shadcn/ui. */
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--bg);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--ink-2);
+  --accent-foreground: var(--accent-ink);
+  --destructive: var(--sev-red);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--accent);
+  color-scheme: dark;
+}
+
+/* Dia: a mesma composição em claro. */
+:root[data-theme="light"] {
+  --bg: #eaf0f7;
+  --bg-2: #dfe7f1;
+  --surface: #ffffff;
+  --surface-2: #e4ecf5;
+  --ink: #0a1628;
+  --ink-2: #48596e;
+  --line: rgb(10 22 40 / 0.13);
+  --accent: #0060c7;
+  --accent-ink: #ffffff;
+  --glow: rgb(0 96 199 / 0.22);
+
+  --glass: rgb(255 255 255 / 0.62);
+  --glass-strong: rgb(255 255 255 / 0.86);
+  --glass-line: rgb(10 22 40 / 0.1);
+  --glass-hi: rgb(255 255 255 / 0.9);
+  --shadow: 0 24px 60px -28px rgb(20 40 70 / 0.35);
+
+  --stage-2: rgb(10 22 40 / 0.04);
+  --stage-line: rgb(10 22 40 / 0.13);
+  --land-dim: #c9d6e5;
+
+  --sev-none: #2e7d4f;
+  --sev-none-bg: #dff0e5;
+  --sev-none-ink: #1c5535;
+  --sev-yellow: #e8b000;
+  --sev-yellow-bg: #fff1c2;
+  --sev-yellow-ink: #634800;
+  --sev-orange: #e0661b;
+  --sev-orange-bg: #fde3cf;
+  --sev-orange-ink: #843505;
+  --sev-red: #c62828;
+  --sev-red-bg: #fbdfdf;
+  --sev-red-ink: #8b1a1a;
+  --sev-unknown: #7c8b94;
+  --sev-unknown-bg: #e4e9ec;
+  --sev-unknown-ink: #3d4a52;
+  color-scheme: light;
+}
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-heading: var(--font-sans);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-data), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-bg-2: var(--bg-2);
+  --color-glass: var(--glass);
+  --color-glass-strong: var(--glass-strong);
+  --color-glass-line: var(--glass-line);
+  --color-stage: var(--stage);
+  --color-stage-2: var(--stage-2);
+  --color-stage-ink: var(--stage-ink);
+  --color-stage-ink-2: var(--stage-ink-2);
+  --color-stage-line: var(--stage-line);
+  --color-stage-accent: var(--stage-accent);
+  --color-caption: var(--caption);
+  --color-ink-on-land: var(--ink-on-land);
+
+  --color-sev-none: var(--sev-none);
+  --color-sev-none-bg: var(--sev-none-bg);
+  --color-sev-none-ink: var(--sev-none-ink);
+  --color-sev-yellow: var(--sev-yellow);
+  --color-sev-yellow-bg: var(--sev-yellow-bg);
+  --color-sev-yellow-ink: var(--sev-yellow-ink);
+  --color-sev-orange: var(--sev-orange);
+  --color-sev-orange-bg: var(--sev-orange-bg);
+  --color-sev-orange-ink: var(--sev-orange-ink);
+  --color-sev-red: var(--sev-red);
+  --color-sev-red-bg: var(--sev-red-bg);
+  --color-sev-red-ink: var(--sev-red-ink);
+  --color-sev-unknown: var(--sev-unknown);
+  --color-sev-unknown-bg: var(--sev-unknown-bg);
+  --color-sev-unknown-ink: var(--sev-unknown-ink);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.5);
+
+  --text-display: clamp(2.4rem, 1.2rem + 3.8vw, 4.75rem);
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.035em;
+  --text-title: clamp(1.6rem, 1.1rem + 1.6vw, 2.5rem);
+  --text-title--line-height: 1.08;
+  --text-title--letter-spacing: -0.025em;
+}

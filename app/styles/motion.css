@@ -1,0 +1,240 @@
+/*
+ * Movimento 3D (DESIGN.md, "Motion"): entradas fortes e únicas, como um
+ * grafismo de televisão, e depois tudo quieto. Nada pulsa nem anda em loop.
+ * Com "reduzir movimento" (mais abaixo), tudo aparece no estado final.
+ */
+:root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Barra de rodapé do boletim: roda para cima a partir da aresta de baixo e abre-se da esquerda para a direita. */
+@keyframes lower-third-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+    transform: perspective(900px) rotateX(-80deg);
+  }
+  45% {
+    transform: perspective(900px) rotateX(0deg);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+}
+.lower-third-in {
+  transform-origin: 50% 100%;
+  animation: lower-third-in 950ms var(--ease-out-expo) 350ms both;
+}
+/* A legenda muda como um painel de partidas: vira para baixo até ao lugar. */
+@keyframes caption-in {
+  from {
+    opacity: 0;
+    transform: perspective(600px) rotateX(-55deg) translateY(4px);
+  }
+}
+.caption-in {
+  transform-origin: 50% 0;
+  animation: caption-in 340ms var(--ease-out-expo);
+}
+
+/* Títulos dos palcos: inclinam-se até ao lugar. Só transformação: o texto lê-se desde o início. */
+@keyframes title-in {
+  from {
+    transform: perspective(1000px) rotateX(-32deg) translateY(18px);
+  }
+}
+.title-in {
+  transform-origin: 50% 100%;
+  animation: title-in 1000ms var(--ease-out-expo) both;
+}
+
+/* Linhas dos temas: entram em cascata, viradas para cima, uma a uma. */
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: perspective(800px) rotateX(-70deg) translateY(10px);
+  }
+}
+.cascade-in > * {
+  transform-origin: 50% 0;
+  animation: row-in 800ms var(--ease-out-expo) both;
+  animation-delay: calc(300ms + var(--i, 0) * 90ms);
+}
+/* Ao passar o rato, a linha vem à frente. */
+.lift-hover {
+  transition: transform 240ms var(--ease-out-expo);
+}
+.lift-hover:hover {
+  transform: perspective(800px) translateZ(16px);
+}
+
+/* Previsão: os cinco dias viram-se como cartões, da esquerda para a direita. */
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: perspective(700px) rotateY(-80deg);
+  }
+}
+.flip-in > * {
+  transform-origin: 0 50%;
+  animation: card-in 800ms var(--ease-out-expo) both;
+  animation-delay: calc(400ms + var(--i, 0) * 80ms);
+}
+
+/* Listas: o que está abaixo do ecrã entra uma vez, inclinado em profundidade (components/motion/reveal.tsx). */
+.reveal-wait {
+  opacity: 0;
+}
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateX(-24deg) translateY(28px);
+  }
+}
+.reveal-in {
+  transform-origin: 50% 0;
+  animation: reveal-in 750ms var(--ease-out-expo) both;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+/*
+ * Mudança de página (components/motion/page-transition.tsx): a antiga recua
+ * em profundidade e a nova chega de baixo, a endireitar-se. O traço do
+ * separador ativo desliza para o novo separador. Cliques durante a animação
+ * chegam à página.
+ */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(.page-out) {
+  transform-origin: 50% 0;
+  animation: page-out 300ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+::view-transition-new(.page-in) {
+  transform-origin: 50% 0;
+  animation: page-in 750ms var(--ease-out-expo) 120ms both;
+}
+::view-transition-group(nav-indicator) {
+  animation-duration: 280ms;
+  animation-timing-function: var(--ease-out-expo);
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: perspective(1400px) translateZ(-180px) rotateX(8deg);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: perspective(1400px) translateY(64px) rotateX(-14deg);
+  }
+}
+
+/*
+ * A página está a mudar (components/layout/navigation-progress.tsx): um traço
+ * no topo, ligado no clique. Só aparece passados 100 ms (as mudanças rápidas
+ * não piscam) e avança devagar até 90%, sem nunca chegar ao fim nem repetir.
+ * Só transform e opacity: corre no compositor mesmo com o browser ocupado.
+ * Com movimento reduzido, aparece já no fim, parado.
+ */
+.nav-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 3px;
+  pointer-events: none;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--glow);
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+:root[data-navigating] .nav-progress {
+  animation:
+    nav-progress-show 160ms ease-out 100ms both,
+    nav-progress-grow 8s var(--ease-out-expo) 100ms both;
+}
+@keyframes nav-progress-show {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes nav-progress-grow {
+  from {
+    transform: scaleX(0.12);
+  }
+  to {
+    transform: scaleX(0.9);
+  }
+}
+
+/*
+ * Novidade numa lista (lib/hooks/live-highlight.ts): um fundo que se
+ * desvanece uma vez, com um filete à esquerda. Sem pulsar nem piscar.
+ */
+@keyframes live-new {
+  /* As sombras alargam o fundo 12 px para cada lado (sem mexer no layout) e põem o filete por fora. */
+  from {
+    background-color: var(--live-tint);
+    box-shadow:
+      -12px 0 0 var(--live-tint),
+      12px 0 0 var(--live-tint),
+      -15px 0 0 var(--accent);
+  }
+}
+.live-new {
+  --live-tint: color-mix(in srgb, var(--accent) 14%, transparent);
+  animation: live-new 2400ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  .reveal-wait {
+    opacity: 1;
+  }
+  .lift-hover:hover {
+    transform: none;
+  }
+  /* Só cor, sem movimento: a novidade continua a ser assinalada. */
+  .live-new {
+    animation-duration: 2400ms !important;
+  }
+}
+
+/* MapLibre: controlos com o nosso tema e alvos de toque maiores. */
+.maplibregl-ctrl-group {
+  background: var(--surface) !important;
+  border: 1px solid var(--line);
+  box-shadow: none !important;
+}
+.maplibregl-ctrl-group button {
+  width: 44px !important;
+  height: 44px !important;
+}
+[data-theme="dark"] .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
+.maplibregl-ctrl-attrib {
+  font-size: 12px;
+  background: color-mix(in srgb, var(--surface) 85%, transparent) !important;
+  color: var(--ink-2);
+}
+.maplibregl-ctrl-attrib a {
+  color: var(--ink-2);
+}
