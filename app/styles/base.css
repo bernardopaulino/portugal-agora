@@ -1,0 +1,63 @@
+@layer base {
+  * {
+    @apply border-line;
+  }
+  html {
+    /* Base de 18px que respeita o tamanho de letra escolhido pelo utilizador. */
+    font-size: 112.5%;
+    -webkit-text-size-adjust: 100%;
+    @apply bg-bg font-sans text-ink;
+  }
+  body {
+    @apply text-ink;
+    font-feature-settings: "tnum" 1;
+    line-height: 1.55;
+    /* Luz ambiente: um brilho frio no alto e outro violeta à esquerda, fixos. */
+    background:
+      radial-gradient(70rem 40rem at 78% -12%, var(--glow), transparent 62%),
+      radial-gradient(50rem 32rem at -12% 28%, rgb(124 92 255 / 0.1), transparent 60%), var(--bg);
+    background-attachment: fixed;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    line-height: 1.12;
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  p,
+  li {
+    text-wrap: pretty;
+  }
+  a {
+    @apply text-accent underline decoration-1 underline-offset-[0.2em];
+  }
+  a:hover {
+    @apply decoration-2;
+  }
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+  html {
+    scrollbar-color: color-mix(in srgb, var(--ink-2) 55%, transparent) transparent;
+    accent-color: var(--accent);
+    caret-color: var(--accent);
+  }
+  /* Ligações, foco e seleção sobre o palco. */
+  .on-stage a {
+    color: var(--stage-ink);
+    text-decoration-color: color-mix(in srgb, var(--stage-ink) 55%, transparent);
+  }
+  .on-stage :focus-visible {
+    outline-color: var(--stage-accent);
+  }
+  .on-stage ::selection {
+    background: color-mix(in srgb, var(--stage-accent) 40%, transparent);
+  }
+}

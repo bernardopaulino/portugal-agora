@@ -39,7 +39,7 @@ Agendador externo (QStash, 4 min) ──▶ /api/cron/tick: verifica as fontes e
 
 Todas as páginas vivem em `app/[lang]/`, com um layout raiz por idioma. O `proxy.ts` reescreve os endereços sem prefixo para `/pt` (sem mudar o endereço no browser) e redireciona `/pt/...` para o endereço sem prefixo, para cada página ter um só endereço público.
 
-- Todo o texto do site está em `lib/i18n/dictionaries.ts` (português e inglês); as frases com números são funções.
+- Todo o texto do site está em `lib/i18n/dictionaries/` (`pt.ts` e `en.ts`); as frases com números são funções.
 - `lib/i18n/terms.ts` traduz o vocabulário fixo que vem das fontes.
 - O botão PT | EN é um `<a>` e não um `<Link>`: mudar de layout raiz obriga a carregar a página de novo.
 
@@ -121,7 +121,7 @@ docs/                     arquitetura, funcionalidades, operação e capturas de
 
 ## Acrescentar ou mudar texto
 
-Todo o texto do site está em `lib/i18n/dictionaries.ts`. Ao acrescentar uma frase, acrescenta-a nos dois idiomas: o tipo do dicionário inglês é o do português, por isso o TypeScript avisa se faltar alguma.
+Todo o texto do site está em `lib/i18n/dictionaries/`: `pt.ts` (a referência), `en.ts` e as ajudas de gramática em `grammar.ts`. Ao acrescentar uma frase, acrescenta-a nos dois idiomas: o tipo do dicionário inglês é o do português, por isso o TypeScript avisa se faltar alguma.
 
 ## Regenerar os limites administrativos
 
