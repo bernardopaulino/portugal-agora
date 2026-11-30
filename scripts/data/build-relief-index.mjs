@@ -12,7 +12,7 @@
  * existe; um tile sem entrada pode existir (mar junto à costa) ou não.
  *
  * Correr quando a Mapterhorn acrescentar fontes:
- *   npm install --no-save pmtiles && node scripts/build-relief-index.mjs
+ *   npm install --no-save pmtiles && node scripts/data/build-relief-index.mjs
  */
 import { writeFileSync } from "node:fs";
 

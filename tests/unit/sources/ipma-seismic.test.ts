@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import azores from "../fixtures/ipma-seismic-3.json";
-import mainland from "../fixtures/ipma-seismic-7.json";
+import azores from "../../fixtures/ipma-seismic-3.json";
+import mainland from "../../fixtures/ipma-seismic-7.json";
 import {
   earthquakeSeverity,
   humanizeRegion,

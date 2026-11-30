@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { Dashboard } from "@/components/dashboard";
+import { Dashboard } from "@/components/views/home";
 import { JsonLd, websiteJsonLd } from "@/components/seo/json-ld";
 import { site } from "@/lib/config/site";
 import { getDictionary } from "@/lib/i18n/dictionaries";

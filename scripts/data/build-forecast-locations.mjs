@@ -8,14 +8,14 @@
  * acaba em 00) e, sem nenhum, o mais próximo do centro do concelho na mesma
  * ilha (o mesmo idDistrito do IPMA). Ficam de fora os picos e as Selvagens.
  *
- * Uso: node scripts/build-forecast-locations.mjs   (só é preciso se o IPMA
+ * Uso: node scripts/data/build-forecast-locations.mjs   (só é preciso se o IPMA
  * mudar a lista de locais ou a CAOP mudar)
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const dico = JSON.parse(readFileSync(join(root, "data/dico.json"), "utf8"));
 const points = new Map(
   [
@@ -66,7 +66,7 @@ const body = rows.map(([code, id, name]) => `  ["${code}", ${id}, ${JSON.stringi
 writeFileSync(
   join(root, "data/forecast-locations.ts"),
   `/*
- * Gerado por scripts/build-forecast-locations.mjs: [DICO, globalIdLocal do
+ * Gerado por scripts/data/build-forecast-locations.mjs: [DICO, globalIdLocal do
  * IPMA, nome do local de previsão]. Nas ilhas, alguns concelhos usam o local
  * mais próximo (outro nome).
  */

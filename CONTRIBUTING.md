@@ -12,7 +12,7 @@ Obrigado por querer ajudar. O Portugal Agora é um projeto pequeno e sem fins lu
 ## Como
 
 1. Siga a secção [Desenvolvimento](README.md#desenvolvimento) do README para pôr o site a correr.
-2. Faça a mudança num ramo e acrescente testes quando fizer sentido (`tests/unit` com Vitest, `tests/e2e` com Playwright).
+2. Faça a mudança num ramo e acrescente testes quando fizer sentido (`tests/unit/<pasta de lib>` com Vitest, `tests/e2e` com Playwright). Para saber onde pôr cada ficheiro, ver [Onde pôr código novo](docs/ARQUITETURA.md#onde-pôr-código-novo).
 3. Antes de abrir o pull request, corra:
 
    ```bash

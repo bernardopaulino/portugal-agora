@@ -6,18 +6,18 @@ import { fireDataRegions, regionalCivilProtection, type District } from "@/data/
 import { useI18n } from "@/lib/i18n/client";
 import { districtFireRisk } from "@/lib/state/district";
 
-import { AirAndUv } from "./cards/air-uv";
-import { FeedLink } from "./cards/feed-link";
-import { FireList } from "./cards/fire-list";
-import { HotspotsSection } from "./cards/hotspots";
-import { WarningsHistorySection } from "./history/history-sections";
-import { DistrictYearSection } from "./history/year-history";
-import { PushSection } from "./push/push-toggle";
-import { QuakeList } from "./cards/quake-list";
-import { RiskTable } from "./cards/risk-table";
-import { WarningGroups } from "./cards/warning-groups";
-import { EmptyState, Section } from "./status/section";
-import { TopicLayout, useTopic } from "./topic-views";
+import { AirAndUv } from "@/components/cards/air-uv";
+import { FeedLink } from "@/components/cards/feed-link";
+import { FireList } from "@/components/cards/fire-list";
+import { HotspotsSection } from "@/components/cards/hotspots";
+import { WarningsHistorySection } from "@/components/history/history-sections";
+import { DistrictYearSection } from "@/components/history/year-history";
+import { PushSection } from "@/components/push/push-toggle";
+import { QuakeList } from "@/components/cards/quake-list";
+import { RiskTable } from "@/components/cards/risk-table";
+import { WarningGroups } from "@/components/cards/warning-groups";
+import { EmptyState, Section } from "@/components/status/section";
+import { TopicLayout, useTopic } from "./topic";
 
 /*
  * As páginas de cada tema dentro de um distrito (/lisboa/avisos…): a

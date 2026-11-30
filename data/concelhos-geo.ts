@@ -1,5 +1,5 @@
 /*
- * Gerado por scripts/build-concelhos.mjs: [DICO, slug, lon, lat] de cada
+ * Gerado por scripts/data/build-concelhos.mjs: [DICO, slug, lon, lat] de cada
  * concelho. Continente: centro da forma da CAOP; ilhas: OpenStreetMap.
  */
 export const concelhoPoints: [string, string, number, number][] = [

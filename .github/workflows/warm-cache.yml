@@ -5,7 +5,7 @@ name: Aquecer a cache
 # Cada passagem custa ~300 renovações ISR de 170–300 KB cada (contadas em
 # unidades de 8 KB), por isso já não corre sozinha: o limite de "ISR writes"
 # do plano Hobby chegava ao fim. O carimbo "A atualizar os dados…" e o
-# /api/state cobrem os dados antigos no browser. Ver scripts/warm-cache.mjs.
+# /api/state cobrem os dados antigos no browser. Ver scripts/ci/warm-cache.mjs.
 on:
   workflow_dispatch:
 
@@ -27,4 +27,4 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      - run: node scripts/warm-cache.mjs https://portugalagora.pt
+      - run: node scripts/ci/warm-cache.mjs https://portugalagora.pt

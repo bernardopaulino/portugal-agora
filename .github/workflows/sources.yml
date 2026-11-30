@@ -2,7 +2,7 @@ name: Vigiar as fontes
 
 # De 15 em 15 minutos verifica /api/health/sources. Uma avaria abre uma
 # issue (email para o dono do repositório); a recuperação fecha-a. Ver
-# scripts/check-sources.mjs.
+# scripts/ci/check-sources.mjs.
 on:
   schedule:
     - cron: "*/15 * * * *"
@@ -28,6 +28,6 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      - run: node scripts/check-sources.mjs
+      - run: node scripts/ci/check-sources.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

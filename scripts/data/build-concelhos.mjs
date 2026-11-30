@@ -11,13 +11,13 @@
  *   certa e junta-se a public/geo/concelhos.json. Nas corridas seguintes já
  *   lá está e não se pede outra vez.
  *
- * Uso: node scripts/build-concelhos.mjs   (só é preciso quando mudar a CAOP)
+ * Uso: node scripts/data/build-concelhos.mjs   (só é preciso quando mudar a CAOP)
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const dico = JSON.parse(readFileSync(join(root, "data/dico.json"), "utf8"));
 const geo = JSON.parse(readFileSync(join(root, "public/geo/concelhos.json"), "utf8"));
 
@@ -142,7 +142,7 @@ if (islandFeatures.length > 0) {
 writeFileSync(
   join(root, "data/concelhos-geo.ts"),
   `/*
- * Gerado por scripts/build-concelhos.mjs: [DICO, slug, lon, lat] de cada
+ * Gerado por scripts/data/build-concelhos.mjs: [DICO, slug, lon, lat] de cada
  * concelho. Continente: centro da forma da CAOP; ilhas: OpenStreetMap.
  */
 export const concelhoPoints: [string, string, number, number][] = [

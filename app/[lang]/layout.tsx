@@ -10,7 +10,7 @@ import { ServiceWorkerRegister } from "@/components/layout/sw-register";
 import { themeScript } from "@/components/layout/theme";
 import { PreloadMapOnIntent } from "@/components/map/preload";
 import { site } from "@/lib/config/site";
-import { fontClasses } from "@/lib/fonts";
+import { fontClasses } from "@/lib/config/fonts";
 import { I18nProvider } from "@/lib/i18n/client";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { intlLocale, isLocale, locales } from "@/lib/i18n/locales";

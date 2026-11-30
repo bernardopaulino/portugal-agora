@@ -9,7 +9,7 @@
  * página do sitemap e a sua imagem de partilha: a visita dispara a
  * renovação em segundo plano e a pessoa seguinte recebe dados recentes.
  *
- * Uso: node scripts/warm-cache.mjs [https://portugalagora.pt]
+ * Uso: node scripts/ci/warm-cache.mjs [https://portugalagora.pt]
  * Cada página renovada conta como uma "ISR write" (~300 por passagem).
  */
 

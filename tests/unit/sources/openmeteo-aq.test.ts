@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import raw from "../fixtures/openmeteo-aq.json";
+import raw from "../../fixtures/openmeteo-aq.json";
 import {
   eaqiLevel,
   normalizeAirQuality,

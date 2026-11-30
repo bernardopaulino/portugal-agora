@@ -13,7 +13,7 @@ const dotFill: Record<Severity | "unknown", string> = {
 /**
  * O logótipo: o contorno do continente com um ponto de sinal na cor do
  * nível de aviso do país (verde, amarelo, laranja, vermelho). O contorno
- * vem dos limites da CAOP (scripts/build-map-shapes.mjs).
+ * vem dos limites da CAOP (scripts/data/build-map-shapes.mjs).
  */
 export function LogoMark({
   level = "none",

@@ -2,7 +2,7 @@ import "server-only";
 
 import webpush from "web-push";
 
-import { env } from "@/lib/env";
+import { env } from "@/lib/config/env";
 
 import type { PushPayload } from "./changes";
 import { isPushService, removeSubscription, type StoredSubscription } from "./subscriptions";

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { JsonLd, breadcrumbJsonLd } from "@/components/seo/json-ld";
-import { QuakesView } from "@/components/topic-views";
+import { QuakesView } from "@/components/views/topic";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isLocale } from "@/lib/i18n/locales";
 import { inheritedOgImage, pageMetadata } from "@/lib/i18n/metadata";

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { ConcelhoView } from "@/components/concelho-view";
+import { ConcelhoView } from "@/components/views/concelho";
 import { JsonLd, breadcrumbJsonLd } from "@/components/seo/json-ld";
 import { concelhos, getConcelho } from "@/data/concelhos";
 import { getDistrict } from "@/data/districts";
@@ -11,7 +11,7 @@ import { inheritedOgImage, pageMetadata } from "@/lib/i18n/metadata";
 
 /*
  * Página de um concelho (/lisboa/sintra). Sem dados no HTML: o
- * ConcelhoView vai buscá-los ao abrir (ver components/concelho-view.tsx).
+ * ConcelhoView vai buscá-los ao abrir (ver components/views/concelho.tsx).
  * Assim as ~600 páginas (308 concelhos × 2 idiomas) não pesam no limite de
  * "ISR writes" da Vercel.
  */

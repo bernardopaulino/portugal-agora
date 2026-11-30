@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import obsFixture from "../fixtures/ipma-observations.json";
-import seaFixture from "../fixtures/ipma-sea.json";
+import obsFixture from "../../fixtures/ipma-observations.json";
+import seaFixture from "../../fixtures/ipma-sea.json";
 import { ipmaObservationsSchema, normalizeObservations } from "@/lib/sources/ipma-observations";
 import { ipmaSeaDaySchema, ipmaSeaLocationsSchema, normalizeSea } from "@/lib/sources/ipma-sea";
 

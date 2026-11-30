@@ -1,6 +1,6 @@
 /**
  * Que tiles de relevo da Mapterhorn existem (public/geo/relief-tiles.json,
- * gerado por scripts/build-relief-index.mjs). O ficheiro guarda, ao zoom
+ * gerado por scripts/data/build-relief-index.mjs). O ficheiro guarda, ao zoom
  * máximo, cada linha de tiles como pares [início, comprimento]; um tile de
  * zoom mais baixo existe se algum dos seus descendentes existir.
  */

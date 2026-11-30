@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import forecastRaw from "../fixtures/ipma-forecast-1110600.json";
-import rcm0 from "../fixtures/ipma-rcm-d0.json";
-import rcm1 from "../fixtures/ipma-rcm-d1.json";
-import uvRaw from "../fixtures/ipma-uv.json";
-import localForecastRaw from "../fixtures/ipma-forecast-local.json";
+import forecastRaw from "../../fixtures/ipma-forecast-1110600.json";
+import rcm0 from "../../fixtures/ipma-rcm-d0.json";
+import rcm1 from "../../fixtures/ipma-rcm-d1.json";
+import uvRaw from "../../fixtures/ipma-uv.json";
+import localForecastRaw from "../../fixtures/ipma-forecast-local.json";
 import { forecastLocations } from "@/data/forecast-locations";
 import { concelhos } from "@/data/concelhos";
 import {

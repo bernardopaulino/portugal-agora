@@ -1,6 +1,6 @@
 import { getRedis } from "@/lib/cache/redis";
 import { checkRedis } from "@/lib/cache/redis-health";
-import { features } from "@/lib/env";
+import { features } from "@/lib/config/env";
 
 /**
  * Verificação rápida da configuração em produção:

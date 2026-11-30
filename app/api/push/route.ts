@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { features } from "@/lib/env";
+import { features } from "@/lib/config/env";
 import { removeSubscription, saveSubscription, subscriptionSchema } from "@/lib/push/subscriptions";
 
 /** Guardar (POST) ou apagar (DELETE) a subscrição de notificações deste browser. */

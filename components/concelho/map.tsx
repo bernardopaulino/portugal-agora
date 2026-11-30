@@ -10,7 +10,7 @@ import { useResolvedTheme } from "@/lib/hooks/external";
 import { useI18n } from "@/lib/i18n/client";
 import type { EarthquakeEvent, FireEvent } from "@/lib/sources/types";
 
-import { mapColors } from "./status/severity";
+import { mapColors } from "@/components/status/severity";
 
 /*
  * Mapa pequeno da página do concelho, em SVG (sem WebGL nem mosaicos): os

@@ -1,5 +1,5 @@
 /*
- * Gerado por scripts/build-forecast-locations.mjs: [DICO, globalIdLocal do
+ * Gerado por scripts/data/build-forecast-locations.mjs: [DICO, globalIdLocal do
  * IPMA, nome do local de previsão]. Nas ilhas, alguns concelhos usam o local
  * mais próximo (outro nome).
  */

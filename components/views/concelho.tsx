@@ -15,20 +15,20 @@ import { maxSeverity, type SourceResult } from "@/lib/sources/types";
 import { riskLevel, warningTypes } from "@/lib/state/bulletin";
 import { formatNumber } from "@/lib/time/format";
 
-import { ForecastStrip } from "./boletim/forecast-strip";
-import { HourlyStrip } from "./boletim/hourly-strip";
-import { ObservationCard, SeaCard } from "./boletim/now-and-sea";
-import { PageHead } from "./boletim/page-head";
-import { AirAndUv } from "./cards/air-uv";
-import { RainAndDrought } from "./cards/rain-drought";
-import { FireList } from "./cards/fire-list";
-import { QuakeList } from "./cards/quake-list";
-import { RiskTable } from "./cards/risk-table";
-import { WarningGroups } from "./cards/warning-groups";
-import { ConcelhoMap } from "./concelho-map";
-import { ConcelhoSummary, type SummaryTile } from "./concelho-summary";
-import { NearMeCheck } from "./layout/near-me-check";
-import { EmptyState, Section } from "./status/section";
+import { ForecastStrip } from "@/components/boletim/forecast-strip";
+import { HourlyStrip } from "@/components/boletim/hourly-strip";
+import { ObservationCard, SeaCard } from "@/components/boletim/now-and-sea";
+import { PageHead } from "@/components/boletim/page-head";
+import { AirAndUv } from "@/components/cards/air-uv";
+import { RainAndDrought } from "@/components/cards/rain-drought";
+import { FireList } from "@/components/cards/fire-list";
+import { QuakeList } from "@/components/cards/quake-list";
+import { RiskTable } from "@/components/cards/risk-table";
+import { WarningGroups } from "@/components/cards/warning-groups";
+import { ConcelhoMap } from "@/components/concelho/map";
+import { ConcelhoSummary, type SummaryTile } from "@/components/concelho/summary";
+import { NearMeCheck } from "@/components/layout/near-me-check";
+import { EmptyState, Section } from "@/components/status/section";
 
 /*
  * A página de um concelho (/lisboa/sintra). Não leva dados no HTML: tudo

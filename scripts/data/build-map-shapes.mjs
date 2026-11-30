@@ -3,7 +3,7 @@
  * caminhos SVG simplificados para o mapa do boletim (continente em grande,
  * Açores e Madeira em caixas no mar, como no boletim da televisão).
  *
- * Correr depois de atualizar os limites: node scripts/build-map-shapes.mjs
+ * Correr depois de atualizar os limites: node scripts/data/build-map-shapes.mjs
  */
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -209,7 +209,7 @@ const out = [...shapes.values()].map(({ slug, region, d, rings }) => {
   return { slug, region, d, anchor: [round(cx), round(cy)] };
 });
 
-const ts = `// Gerado por scripts/build-map-shapes.mjs a partir de public/geo/distritos.json (CAOP 2025, DGT). Não editar à mão.
+const ts = `// Gerado por scripts/data/build-map-shapes.mjs a partir de public/geo/distritos.json (CAOP 2025, DGT). Não editar à mão.
 import type { Region } from "./districts";
 
 export interface MapShape {
