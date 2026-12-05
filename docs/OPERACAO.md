@@ -19,7 +19,7 @@ Pôr o site em produção na Vercel e as tarefas que o mantêm vivo.
 
 - **Nenhuma página leva dados no HTML** nem usa `"use cache"` no servidor: as ~840 páginas são geradas no deploy com `revalidate: false` e nunca se renovam. Os dados chegam pelo browser (`useLiveState`).
 - **As rotas com dados** (`/api/state`, `/api/weather`, `/api/forecast`, os feeds RSS e as imagens de partilha `opengraph-image`) usam `connection()` e guardam-se na CDN com `Cache-Control: s-maxage`, que não é ISR.
-- **Endereços que não existem** (/wp-login.php, /lisboa/xyz…) vão todos, no `proxy.ts`, para a mesma página 404 em cache (`/pt/404` ou `/en/404`). Com o Cache Components não há `dynamicParams = false`, e cada endereço inventado por um bot era gerado e guardado como ISR. Uma página nova tem de entrar em `isKnownPage` (`lib/routes.ts`).
+- **Endereços que não existem** (/wp-login.php, /lisboa/xyz…) vão todos para a mesma página 404 em cache (`/pt/404` ou `/en/404`), por regras de `rewrites` no `next.config.ts` (`lib/page-rules.ts`). Não há `proxy.ts`: corria em cada pedido de página e era ~2/3 do "Fluid Active CPU" do plano Hobby; as regras resolvem-se no encaminhamento da Vercel, sem função. O `tests/unit/page-rules.test.ts` confirma que as regras batem com `isKnownPage`. Com o Cache Components não há `dynamicParams = false`, e cada endereço inventado por um bot era gerado e guardado como ISR. Uma página nova tem de entrar em `isKnownPage` (`lib/routes.ts`).
 
 Para confirmar depois de mexer nas páginas: `npm run build` e, no `.next/prerender-manifest.json`, todas as rotas devem ter `initialRevalidateSeconds: false`.
 

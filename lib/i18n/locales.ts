@@ -1,6 +1,6 @@
 /**
  * Idiomas do site. O português é servido na raiz (/, /lisboa…) e o
- * inglês com o prefixo /en (/en, /en/lisboa…). O proxy reescreve os
+ * inglês com o prefixo /en (/en, /en/lisboa…). O next.config reescreve os
  * endereços sem prefixo para /pt internamente.
  */
 export const locales = ["pt", "en"] as const;

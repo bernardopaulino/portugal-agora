@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+import { pageRedirects, pageRewrites } from "./lib/page-rules";
+
 const isDev = process.env.NODE_ENV !== "production";
 
 /**
@@ -55,6 +57,13 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false,
   reactStrictMode: true,
+  // Idiomas e endereços desconhecidos, sem proxy: ver lib/page-rules.ts.
+  async redirects() {
+    return pageRedirects();
+  },
+  async rewrites() {
+    return { beforeFiles: pageRewrites(), afterFiles: [], fallback: [] };
+  },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

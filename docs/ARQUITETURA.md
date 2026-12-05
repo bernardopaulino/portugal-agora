@@ -37,7 +37,7 @@ Agendador externo (QStash, 4 min) ──▶ /api/cron/tick: verifica as fontes e
 
 ## Idiomas
 
-Todas as páginas vivem em `app/[lang]/`, com um layout raiz por idioma. O `proxy.ts` reescreve os endereços sem prefixo para `/pt` (sem mudar o endereço no browser) e redireciona `/pt/...` para o endereço sem prefixo, para cada página ter um só endereço público.
+Todas as páginas vivem em `app/[lang]/`, com um layout raiz por idioma. As regras de endereços do `next.config.ts` (`lib/page-rules.ts`, sem proxy: resolvem-se no encaminhamento da Vercel, sem gastar CPU) reescrevem os endereços sem prefixo para `/pt` (sem mudar o endereço no browser) e redirecionam `/pt/...` para o endereço sem prefixo, para cada página ter um só endereço público.
 
 - Todo o texto do site está em `lib/i18n/dictionaries/` (`pt.ts` e `en.ts`); as frases com números são funções.
 - `lib/i18n/terms.ts` traduz o vocabulário fixo que vem das fontes.
@@ -77,7 +77,7 @@ app/                      só rotas: páginas finas que montam uma vista, APIs, 
     push/                 subscrições das notificações
     cron/tick/            chamado pelo agendador externo (QStash)
     health/               estado do serviço; health/sources/ dá 200 ou 503 para a monitorização
-proxy.ts                  idioma na raiz (pt) ou em /en
+lib/page-rules.ts         idioma na raiz (pt) ou em /en e 404 em cache (regras do next.config)
 
 components/
   views/                  uma vista por página: home, topic, district, district-topic, concelho,
