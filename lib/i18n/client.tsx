@@ -20,7 +20,7 @@ export function useI18n(): { locale: Locale; t: Dictionary; path: (p: string) =>
 
 /**
  * Caminho da página atual sem o idioma ("/", "/lisboa", "/avisos").
- * Lê os segmentos da rota em vez do endereço: com a reescrita do proxy,
+ * Lê os segmentos da rota em vez do endereço: com a reescrita do next.config,
  * usePathname() daria valores diferentes no servidor e no browser.
  * Só funciona em componentes desenhados pelo layout de app/[lang].
  */

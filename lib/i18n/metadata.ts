@@ -39,7 +39,7 @@ interface PageMetaInput {
  * A imagem de partilha do país (/[lang]/opengraph-image) ou de um distrito
  * (/[lang]/[distrito]/opengraph-image). Quando uma página define o seu `openGraph`,
  * o Next deixa de herdar a imagem do segmento acima, por isso as páginas de tema
- * indicam-na aqui. O endereço tem sempre o prefixo do idioma (/pt/...): o proxy
+ * indicam-na aqui. O endereço tem sempre o prefixo do idioma (/pt/...): o next.config
  * deixa-o passar sem redirecionar, para o WhatsApp e o Facebook a mostrarem.
  */
 export function inheritedOgImage(locale: Locale, alt: string, district?: string) {
