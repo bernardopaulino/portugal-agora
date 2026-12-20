@@ -115,18 +115,27 @@ export function ImmersiveHome() {
            * 600 px de altura desaparece: aí o título tem de aparecer no
            * primeiro ecrã, e o país aparece logo no primeiro tema.
            */}
+          {/*
+           * Um só mapa plano para todos os ecrãs (eram dois, um escondido por
+           * CSS: ~53 KB a mais em cada HTML, lidos da cache ISR da Vercel a
+           * cada visita). Em ecrãs largos o espaço do país passa a
+           * display: contents (a cena mede-o como vazio, tal como quando
+           * estava escondido) e o mapa vai para a coluna da direita.
+           */}
           <div
             data-scene-frame
-            className="flex h-[clamp(8rem,100svh_-_27rem,22rem)] justify-center lg:hidden [@media(max-height:600px)]:hidden"
+            className="flex h-[clamp(8rem,100svh_-_27rem,22rem)] justify-center lg:contents max-lg:[@media(max-height:600px)]:hidden"
           >
             {!ready ? (
-              <BulletinMap
-                levels={levels}
-                markers={mapMarkers(state)}
-                pointed={pointed}
-                onPoint={setPointed}
-                className="pointer-events-auto h-full w-auto max-w-full"
-              />
+              <div className="flex h-full w-full justify-center lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:h-auto xl:col-span-7 xl:col-start-6">
+                <BulletinMap
+                  levels={levels}
+                  markers={mapMarkers(state)}
+                  pointed={pointed}
+                  onPoint={setPointed}
+                  className="pointer-events-auto max-lg:h-full max-lg:w-auto max-lg:max-w-full lg:max-w-[480px]"
+                />
+              </div>
             ) : null}
           </div>
 
@@ -153,19 +162,6 @@ export function ImmersiveHome() {
               {t.stage.levelRule} <Link href={path("/fontes#niveis")}>{t.stage.howWeRead}</Link>
             </p>
           </div>
-
-          {/* Sem a cena (sem WebGL, a carregar ou a poupar dados), o mapa plano. */}
-          {!ready ? (
-            <div className="pointer-events-auto hidden justify-center lg:col-span-6 lg:flex xl:col-span-7">
-              <BulletinMap
-                levels={levels}
-                markers={mapMarkers(state)}
-                pointed={pointed}
-                onPoint={setPointed}
-                className="max-w-[480px]"
-              />
-            </div>
-          ) : null}
 
           <div className="pointer-events-auto flex flex-col gap-3 lg:col-span-12">
             {caption ? (

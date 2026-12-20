@@ -116,17 +116,23 @@ export function DistrictStage({
         className="pointer-events-none relative z-10 mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-2 pb-8 sm:px-6 lg:min-h-[calc(100svh-8rem)] lg:grid-cols-12 lg:items-center lg:pt-10"
       >
         {/* Telemóveis e tablets: o espaço do distrito, entre o cabeçalho e o painel (como na página inicial). */}
+        {/*
+         * Um só mapa plano para todos os ecrãs (ver components/home/immersive-home.tsx):
+         * em ecrãs largos o espaço passa a display: contents e o mapa vai para a direita.
+         */}
         <div
           data-scene-frame
-          className="flex h-[clamp(8rem,100svh_-_27rem,20rem)] justify-center lg:hidden [@media(max-height:600px)]:hidden"
+          className="flex h-[clamp(8rem,100svh_-_27rem,20rem)] justify-center lg:contents max-lg:[@media(max-height:600px)]:hidden"
         >
           {!ready ? (
-            <BulletinMap
-              levels={levels}
-              markers={mapMarkers(state, district.slug)}
-              focus={district.slug}
-              className="pointer-events-auto h-full w-auto max-w-full"
-            />
+            <div className="flex h-full w-full justify-center lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:h-auto xl:col-span-7 xl:col-start-6">
+              <BulletinMap
+                levels={levels}
+                markers={mapMarkers(state, district.slug)}
+                focus={district.slug}
+                className="pointer-events-auto max-lg:h-full max-lg:w-auto max-lg:max-w-full lg:max-w-[400px]"
+              />
+            </div>
           ) : null}
         </div>
 
@@ -157,18 +163,6 @@ export function DistrictStage({
             <Link href={path("/fontes#niveis")}>{t.stage.howWeRead}</Link>
           </p>
         </div>
-
-        {/* Sem a cena (sem WebGL, a carregar ou a poupar dados), o mapa plano. */}
-        {!ready ? (
-          <div className="pointer-events-auto hidden flex-col items-center gap-4 lg:col-span-6 lg:flex xl:col-span-7">
-            <BulletinMap
-              levels={levels}
-              markers={mapMarkers(state, district.slug)}
-              focus={district.slug}
-              className="max-w-[400px]"
-            />
-          </div>
-        ) : null}
 
         {/* Abaixo de 1024px a legenda fica por cima da terra: vai num vidro. */}
         <div className="pointer-events-auto max-lg:rounded-2xl max-lg:px-4 max-lg:py-3 max-lg:glass lg:col-span-12">

@@ -21,6 +21,8 @@ Pôr o site em produção na Vercel e as tarefas que o mantêm vivo.
 - **As rotas com dados** (`/api/state`, `/api/weather`, `/api/forecast`, os feeds RSS e as imagens de partilha `opengraph-image`) usam `connection()` e guardam-se na CDN com `Cache-Control: s-maxage`, que não é ISR.
 - **Endereços que não existem** (/wp-login.php, /lisboa/xyz…) vão todos para a mesma página 404 em cache (`/pt/404` ou `/en/404`), por regras de `rewrites` no `next.config.ts` (`lib/page-rules.ts`). Não há `proxy.ts`: corria em cada pedido de página e era ~2/3 do "Fluid Active CPU" do plano Hobby; as regras resolvem-se no encaminhamento da Vercel, sem função. O `tests/unit/page-rules.test.ts` confirma que as regras batem com `isKnownPage`. Com o Cache Components não há `dynamicParams = false`, e cada endereço inventado por um bot era gerado e guardado como ISR. Uma página nova tem de entrar em `isKnownPage` (`lib/routes.ts`).
 
+**ISR reads (limite do plano Hobby: 1 milhão por mês).** Cada página servida da cache ISR conta em unidades de 8 KB, por isso o que pesa é o tamanho do HTML. O mapa plano aparece uma só vez em cada página (na inicial e nas dos distritos havia dois, um deles escondido por CSS: ~53 KB a mais por página). Para o mudar de sítio entre ecrãs usa-se CSS (`lg:contents` no espaço da cena), não uma segunda cópia.
+
 Para confirmar depois de mexer nas páginas: `npm run build` e, no `.next/prerender-manifest.json`, todas as rotas devem ter `initialRevalidateSeconds: false`.
 
 O repositório é público, por isso os workflows agendados não têm custo. Os cron da Vercel no plano Hobby só correm uma vez por dia.
