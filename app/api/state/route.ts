@@ -3,6 +3,9 @@ import { after, connection } from "next/server";
 import { maybeTick, TICK_LOCK_KEY } from "@/lib/cron/tick";
 import { readState } from "@/lib/state/get-state";
 
+/** Igual a TICK_MAX_SECONDS (lib/cron/tick.ts): o tick conta com este prazo. */
+export const maxDuration = 60;
+
 /**
  * Estado completo do país. É o que o browser consulta de minuto a minuto.
  *

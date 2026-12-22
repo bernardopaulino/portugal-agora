@@ -110,6 +110,35 @@ export async function claim(name: string, seconds: number): Promise<boolean> {
   return (await redis.set(name, 1, { nx: true, ex: seconds })) === "OK";
 }
 
+/*
+ * Cadeado com dono: guarda um token aleatório e só quem o tem o pode
+ * libertar. Com o `claim` simples, um trabalho que passasse do prazo do
+ * cadeado apagava, no fim, o cadeado de outro que entretanto o apanhou.
+ */
+const RELEASE_SCRIPT = `if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("del", KEYS[1]) else return 0 end`;
+
+/** Apanha o cadeado: devolve o token, ou null se outro o tem. */
+export async function acquire(name: string, seconds: number): Promise<string | null> {
+  const token = crypto.randomUUID();
+  const redis = getRedis();
+  if (!redis) {
+    if (memoryGet(name) !== null) return null;
+    memorySet(name, token, seconds);
+    return token;
+  }
+  return (await redis.set(name, token, { nx: true, ex: seconds })) === "OK" ? token : null;
+}
+
+/** Liberta o cadeado só se ainda for deste dono (verificar e apagar num só comando). */
+export async function release(name: string, token: string): Promise<void> {
+  const redis = getRedis();
+  if (!redis) {
+    if (memoryGet(name) === token) memory.delete(name);
+    return;
+  }
+  await redis.eval(RELEASE_SCRIPT, [name], [token]);
+}
+
 /** Só para os testes. */
 export function resetMemoryStore() {
   memory.clear();

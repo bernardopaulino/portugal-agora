@@ -13,6 +13,9 @@ import { env } from "@/lib/config/env";
  * notificações; o histórico leva um ponto quando passaram 9 min desde o anterior (lib/cron/tick.ts).
  */
 
+/** Igual a TICK_MAX_SECONDS (lib/cron/tick.ts): o tick conta com este prazo. */
+export const maxDuration = 60;
+
 function authorized(request: Request): boolean {
   const secret = env().CRON_SECRET;
   if (!secret) return false;

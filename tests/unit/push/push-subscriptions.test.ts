@@ -6,7 +6,7 @@ vi.mock("web-push", () => ({ default: { setVapidDetails: vi.fn(), sendNotificati
 vi.mock("@/lib/cache/redis", () => ({ getRedis: () => ({ hdel }) }));
 
 import type { PushPayload } from "@/lib/push/changes";
-import { sendAll } from "@/lib/push/send";
+import { SEND_CONCURRENCY, sendAll } from "@/lib/push/send";
 import {
   isPushService,
   subscriptionSchema,
@@ -74,7 +74,7 @@ describe("sendAll", () => {
     const result = await sendAll([
       { subscription: stored("https://fcm.googleapis.com/fcm/send/abc"), payload },
     ]);
-    expect(result).toEqual({ sent: 1, removed: 0, failed: 0 });
+    expect(result).toEqual({ sent: 1, removed: 0, failed: 0, skipped: 0 });
     expect(sendNotification).toHaveBeenCalledWith(
       expect.objectContaining({ endpoint: "https://fcm.googleapis.com/fcm/send/abc" }),
       JSON.stringify(payload),
@@ -84,7 +84,7 @@ describe("sendAll", () => {
 
   it("não envia para endpoints fora dos serviços de push e apaga-os", async () => {
     const result = await sendAll([{ subscription: stored("https://exemplo.pt/1"), payload }]);
-    expect(result).toEqual({ sent: 0, removed: 1, failed: 0 });
+    expect(result).toEqual({ sent: 0, removed: 1, failed: 0, skipped: 0 });
     expect(sendNotification).not.toHaveBeenCalled();
     expect(hdel).toHaveBeenCalledTimes(1);
   });
@@ -94,6 +94,39 @@ describe("sendAll", () => {
     const result = await sendAll([
       { subscription: stored("https://web.push.apple.com/abc"), payload },
     ]);
-    expect(result).toEqual({ sent: 0, removed: 0, failed: 1 });
+    expect(result).toEqual({ sent: 0, removed: 0, failed: 1, skipped: 0 });
+  });
+  const many = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({
+      subscription: stored(`https://fcm.googleapis.com/fcm/send/${i}`),
+      payload,
+    }));
+
+  it(`nunca tem mais de ${SEND_CONCURRENCY} envios em simultâneo`, async () => {
+    let open = 0;
+    let peak = 0;
+    sendNotification.mockImplementation(async () => {
+      open += 1;
+      peak = Math.max(peak, open);
+      await new Promise((resolve) => setTimeout(resolve, 1));
+      open -= 1;
+      return { statusCode: 201 };
+    });
+    const result = await sendAll(many(SEND_CONCURRENCY * 3 + 7));
+    expect(result.sent).toBe(SEND_CONCURRENCY * 3 + 7);
+    expect(peak).toBe(SEND_CONCURRENCY);
+  });
+
+  it("depois do prazo não começa envios novos e conta os que ficaram", async () => {
+    const result = await sendAll(many(5), { deadline: Date.now() - 1 });
+    expect(result).toEqual({ sent: 0, removed: 0, failed: 0, skipped: 5 });
+    expect(sendNotification).not.toHaveBeenCalled();
+  });
+
+  it("um erro ao apagar uma subscrição não para os outros envios", async () => {
+    sendNotification.mockRejectedValueOnce({ statusCode: 410 });
+    hdel.mockRejectedValueOnce(new Error("Redis em baixo"));
+    const result = await sendAll(many(3));
+    expect(result).toEqual({ sent: 2, removed: 0, failed: 1, skipped: 0 });
   });
 });
