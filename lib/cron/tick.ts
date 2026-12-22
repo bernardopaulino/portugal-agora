@@ -1,6 +1,6 @@
 import "server-only";
 
-import { claim } from "@/lib/cache/source-store";
+import { acquire, claim, release } from "@/lib/cache/source-store";
 import { getRedis } from "@/lib/cache/redis";
 import { pointFromState } from "@/lib/history/points";
 import { appendHistory } from "@/lib/history/store";
@@ -37,21 +37,40 @@ const SEEN_EVENTS_KEY = "push:events";
 /** Cadeado do histórico (e sinal, lido em /api/state, de que o tick está a correr). */
 export const TICK_LOCK_KEY = "tick:lock";
 const TICK_LOCK_SECONDS = 9 * 60;
-/** Dois ticks ao mesmo tempo não podem enviar a mesma notificação duas vezes. */
+/**
+ * Dois ticks ao mesmo tempo não podem enviar a mesma notificação duas vezes.
+ * O cadeado dura tanto como a função pode durar (TICK_MAX_SECONDS): enquanto
+ * quem o tem estiver vivo, não expira; se a função morrer, solta-se sozinho.
+ */
 const PUSH_LOCK_KEY = "push:lock";
-const PUSH_LOCK_SECONDS = 60;
+/**
+ * Igual ao `maxDuration` de app/api/cron/tick e app/api/state (que corre o
+ * tick depois de responder). Tem de ser um número escrito em cada rota.
+ */
+export const TICK_MAX_SECONDS = 60;
+const PUSH_LOCK_SECONDS = TICK_MAX_SECONDS;
+/** Margem antes do fim: o último envio pode demorar até 10 s, mais gravar e responder. */
+const SAFETY_MS = 15_000;
 
 export interface TickResult {
   generatedAt: string;
   recorded: boolean;
-  push: { rises: number; sent: number; removed: number; failed: number };
+  push: { rises: number; sent: number; removed: number; failed: number; skipped: number };
 }
 
-async function notify(state: CountryState): Promise<TickResult["push"]> {
-  const none = { rises: 0, sent: 0, removed: 0, failed: 0 };
+/*
+ * Entrega "no máximo uma vez": os níveis e os eventos vistos gravam-se antes
+ * de enviar. Se a função morrer a meio, as que faltam perdem-se (e contam
+ * como `skipped` quando o prazo acaba), mas ninguém recebe a mesma
+ * notificação duas vezes. Para um alerta, repetir é pior do que falhar um
+ * (a página continua a mostrar o aviso).
+ */
+async function notify(state: CountryState, deadline: number): Promise<TickResult["push"]> {
+  const none = { rises: 0, sent: 0, removed: 0, failed: 0, skipped: 0 };
   const redis = getRedis();
   if (!redis) return none;
-  if (!(await claim(PUSH_LOCK_KEY, PUSH_LOCK_SECONDS))) return none;
+  const token = await acquire(PUSH_LOCK_KEY, PUSH_LOCK_SECONDS);
+  if (!token) return none;
   try {
     // Avisos que sobem e incêndios/sismos novos, lidos num só comando.
     const [prevLevels, seen] = await redis.mget<[Record<string, Severity> | null, string[] | null]>(
@@ -77,13 +96,14 @@ async function notify(state: CountryState): Promise<TickResult["push"]> {
         ...eventNotificationsFor(subscription, fresh),
       ].map((payload) => ({ subscription, payload })),
     );
-    return { rises: changes.length + fresh.length, ...(await sendAll(jobs)) };
+    return { rises: changes.length + fresh.length, ...(await sendAll(jobs, { deadline })) };
   } finally {
-    await redis.del(PUSH_LOCK_KEY);
+    await release(PUSH_LOCK_KEY, token);
   }
 }
 
 export async function runTick(): Promise<TickResult> {
+  const deadline = Date.now() + TICK_MAX_SECONDS * 1000 - SAFETY_MS;
   // Verifica primeiro as fontes em atraso: o tick não tem ninguém à espera.
   // Observações e mar não entram no estado, mas também têm de estar frescos com o site fechado.
   const [state] = await Promise.all([
@@ -91,7 +111,7 @@ export async function runTick(): Promise<TickResult> {
     getObservationsAndStations("await"),
     getSea("await"),
   ]);
-  const push = await notify(state);
+  const push = await notify(state, deadline);
   const recorded =
     (await claim(TICK_LOCK_KEY, TICK_LOCK_SECONDS)) && (await appendHistory(pointFromState(state)));
   return { generatedAt: state.generatedAt, recorded, push };
