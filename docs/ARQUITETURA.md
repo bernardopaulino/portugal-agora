@@ -4,7 +4,7 @@ Como o Portugal Agora está organizado por dentro. Para começar a desenvolver, 
 
 ## Stack
 
-Next.js 16 (App Router, Cache Components, Turbopack), React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Zod 4, SWR, MapLibre GL 6, three e @react-three/fiber 9 (cena da página inicial e dos distritos, carregada depois do primeiro desenho, e vista 3D dos sismos; sem descodificadores em WebAssembly), letras Geist e Atkinson Hyperlegible Next, Upstash Redis, Vitest, Playwright + axe-core. Alojamento na Vercel (região `cdg1`, Paris).
+Next.js 16 (App Router, Cache Components, Turbopack), React 19, TypeScript, Tailwind CSS 4, Base UI (grupos de escolha), Zod 4, SWR, MapLibre GL 6, three e @react-three/fiber 9 (cena da página inicial e dos distritos, carregada depois do primeiro desenho, e vista 3D dos sismos; sem descodificadores em WebAssembly), letras Geist e Atkinson Hyperlegible Next, Upstash Redis, Vitest, Playwright + axe-core. Alojamento na Vercel (região `cdg1`, Paris).
 
 ## Fluxo dos dados
 
@@ -94,7 +94,6 @@ components/
   layout/                 cabeçalho e menu, seletor, logótipo, rodapé, tema, "perto de mim", offline
   status/                 secções, severidade, atribuição de fontes, hora relativa
   push/ motion/ seo/      botão das notificações, transições, JSON-LD
-  ui/                     primitivas do shadcn/ui
 
 lib/                      lógica sem interface (ver "Camadas")
   config/                 site.ts (URL e nome), env.ts (variáveis validadas com Zod), fonts.ts (next/font)
@@ -118,7 +117,7 @@ lib/                      lógica sem interface (ver "Camadas")
   motion/                 animações de entrada
   routes.ts               distrito e tema a partir do endereço; página de cada tema
   selection.ts            o que está selecionado num mapa ou numa lista
-  utils.ts                cn() (caminho exigido pelo shadcn, ver components.json)
+  utils.ts                cn(): junta classes do Tailwind sem conflitos
 
 data/                     tabelas estáticas: distritos, concelhos (DICO), locais de previsão,
                           tipos de tempo, formas do mapa (alguns gerados por scripts/data/)

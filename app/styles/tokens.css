@@ -63,25 +63,6 @@
   --sev-unknown-ink: #cbd5db;
 
   --radius: 1rem;
-
-  /* Mapeamento para os componentes shadcn/ui. */
-  --background: var(--bg);
-  --foreground: var(--ink);
-  --card: var(--surface);
-  --card-foreground: var(--ink);
-  --popover: var(--surface);
-  --popover-foreground: var(--ink);
-  --primary: var(--ink);
-  --primary-foreground: var(--bg);
-  --secondary: var(--surface-2);
-  --secondary-foreground: var(--ink);
-  --muted: var(--surface-2);
-  --muted-foreground: var(--ink-2);
-  --accent-foreground: var(--accent-ink);
-  --destructive: var(--sev-red);
-  --border: var(--line);
-  --input: var(--line);
-  --ring: var(--accent);
   color-scheme: dark;
 }
 
@@ -168,24 +149,6 @@
   --color-sev-unknown: var(--sev-unknown);
   --color-sev-unknown-bg: var(--sev-unknown-bg);
   --color-sev-unknown-ink: var(--sev-unknown-ink);
-
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
 
   --radius-sm: calc(var(--radius) * 0.5);
   --radius-md: calc(var(--radius) * 0.75);

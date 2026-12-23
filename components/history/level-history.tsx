@@ -18,7 +18,7 @@ import {
   formatTime,
 } from "@/lib/time/format";
 
-import { Chip } from "@/components/status/chip";
+import { ChipGroup } from "@/components/status/chip";
 import { mapColors } from "@/components/status/severity";
 
 /*
@@ -183,13 +183,15 @@ export function LevelHistory({
 
   return (
     <div className="flex flex-col gap-4">
-      <div role="radiogroup" aria-label={t.history.range} className="flex flex-wrap gap-2">
-        {(Object.keys(HISTORY_RANGES) as HistoryRange[]).map((r) => (
-          <Chip key={r} role="radio" pressed={range === r} onClick={() => onRange(r)}>
-            {t.history.ranges[r]}
-          </Chip>
-        ))}
-      </div>
+      <ChipGroup
+        label={t.history.range}
+        value={range}
+        onChange={onRange}
+        options={(Object.keys(HISTORY_RANGES) as HistoryRange[]).map((r) => ({
+          value: r,
+          label: t.history.ranges[r],
+        }))}
+      />
       <ul className="flex flex-col gap-3">
         {slugs.map((slug) => {
           const district = getDistrict(slug);

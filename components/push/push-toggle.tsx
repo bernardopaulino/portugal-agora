@@ -7,7 +7,7 @@ import type { District } from "@/data/districts";
 import { useStoredValue, writeStorage } from "@/lib/hooks/external";
 import { useI18n } from "@/lib/i18n/client";
 
-import { Chip } from "@/components/status/chip";
+import { Chip, ChipGroup } from "@/components/status/chip";
 import { Section } from "@/components/status/section";
 
 /*
@@ -173,24 +173,14 @@ export function PushToggle({ district }: { district: District }) {
         <p className="text-base">{t.push.denied}</p>
       ) : (
         <>
-          <div
-            role="radiogroup"
-            aria-label={t.push.threshold}
-            className="flex flex-wrap items-center gap-2"
-          >
-            <span className="mr-1 text-base text-ink-2">{t.push.threshold}</span>
-            {THRESHOLDS.map((level) => (
-              <Chip
-                key={level}
-                role="radio"
-                pressed={min === level}
-                disabled={busy}
-                onClick={() => change({ min: level })}
-              >
-                {t.levels[level]}
-              </Chip>
-            ))}
-          </div>
+          <ChipGroup
+            label={t.push.threshold}
+            showLabel
+            value={min}
+            onChange={(level) => change({ min: level })}
+            options={THRESHOLDS.map((level) => ({ value: level, label: t.levels[level] }))}
+            disabled={busy}
+          />
           <div
             role="group"
             aria-label={t.push.extras}

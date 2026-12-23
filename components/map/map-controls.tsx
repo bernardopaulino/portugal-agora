@@ -1,9 +1,11 @@
 "use client";
 
-import { Chip } from "@/components/status/chip";
+import { ChipGroup } from "@/components/status/chip";
 import type { Region } from "@/data/districts";
 import { useI18n } from "@/lib/i18n/client";
 import type { LayerId, RiskDay } from "@/lib/map/layers";
+
+const RISK_DAYS = ["today", "tomorrow"] as const satisfies readonly RiskDay[];
 
 /**
  * As escolhas por cima do mapa, cada uma só quando faz sentido: a camada,
@@ -51,41 +53,39 @@ export function MapControls({
     // Entre grupos, 1rem no telemóvel: "Hoje | Amanhã" e "Mapa | 3D" cabem numa linha a 360px.
     <div className="flex flex-wrap gap-x-4 gap-y-3 sm:gap-x-6">
       {views.length > 1 ? (
-        <div role="radiogroup" aria-label={t.map.show} className="flex flex-wrap gap-2">
-          {views.map((v) => (
-            <Chip key={v} role="radio" pressed={layer === v} onClick={() => onLayer(v)}>
-              {t.map.layers[v]}
-            </Chip>
-          ))}
-        </div>
+        <ChipGroup
+          label={t.map.show}
+          value={layer}
+          onChange={onLayer}
+          options={views.map((v) => ({ value: v, label: t.map.layers[v] }))}
+        />
       ) : null}
       {showRiskDay ? (
-        <div role="radiogroup" aria-label={t.map.riskDay} className="flex flex-wrap gap-2">
-          {(["today", "tomorrow"] as const).map((day) => (
-            <Chip key={day} role="radio" pressed={riskDay === day} onClick={() => onRiskDay(day)}>
-              {t.lists[day]}
-            </Chip>
-          ))}
-        </div>
+        <ChipGroup
+          label={t.map.riskDay}
+          value={riskDay}
+          onChange={onRiskDay}
+          options={RISK_DAYS.map((day) => ({ value: day, label: t.lists[day] }))}
+        />
       ) : null}
       {has3d ? (
-        <div role="radiogroup" aria-label={t.view3d.group} className="flex flex-wrap gap-2">
-          <Chip role="radio" pressed={!active3d} onClick={() => onView("map")}>
-            {t.view3d.map}
-          </Chip>
-          <Chip role="radio" pressed={active3d} onClick={() => onView("3d")} disabled={!can3d}>
-            {t.view3d.threeD}
-          </Chip>
-        </div>
+        <ChipGroup
+          label={t.view3d.group}
+          value={active3d ? "3d" : "map"}
+          onChange={onView}
+          options={[
+            { value: "map", label: t.view3d.map },
+            { value: "3d", label: t.view3d.threeD, disabled: !can3d },
+          ]}
+        />
       ) : null}
       {showZones ? (
-        <div role="radiogroup" aria-label={t.map.zone} className="flex flex-wrap gap-2">
-          {zones.map((r) => (
-            <Chip key={r} role="radio" pressed={region === r} onClick={() => onRegion(r)}>
-              {t.map.regions[r]}
-            </Chip>
-          ))}
-        </div>
+        <ChipGroup
+          label={t.map.zone}
+          value={region}
+          onChange={onRegion}
+          options={zones.map((r) => ({ value: r, label: t.map.regions[r] }))}
+        />
       ) : null}
     </div>
   );
