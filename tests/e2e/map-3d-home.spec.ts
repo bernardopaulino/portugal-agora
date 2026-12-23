@@ -56,6 +56,31 @@ test("no telemóvel, o país fica entre o cabeçalho e cada painel", async ({ pa
   }
 });
 
+test("em ecrãs largos, as ilhas ficam ao lado do boletim, nunca por baixo dele", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "Nos estreitos, o país fica por cima do painel.");
+  // Sem a entrada da câmara: a cena abre já na posição final.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const [width, height] of [
+    [1024, 768],
+    [1440, 900],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await expect(sceneLayer(page)).toHaveAttribute("data-scene-ready", "on");
+    const panel = (await page.locator("[data-scene-panel]").boundingBox())!;
+    // Os nomes das regiões estão no canto de cima, à esquerda, da caixa de cada uma.
+    for (const region of ["Açores", "Madeira"]) {
+      const label = sceneLayer(page).getByText(region, { exact: true });
+      await expect
+        .poll(async () => (await label.boundingBox())?.x ?? 0, { timeout: 20_000 })
+        .toBeGreaterThan(panel.x + panel.width);
+    }
+  }
+});
+
 test("num telemóvel baixo, o título vem antes do país", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Só em ecrãs estreitos.");
   await page.setViewportSize({ width: 320, height: 568 });

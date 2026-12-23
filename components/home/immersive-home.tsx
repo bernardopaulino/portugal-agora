@@ -139,7 +139,11 @@ export function ImmersiveHome() {
             ) : null}
           </div>
 
-          <div className="pointer-events-auto flex flex-col gap-5 rounded-3xl p-6 glass sm:p-8 lg:col-span-6 xl:col-span-5">
+          {/* Em ecrãs largos, a cena enquadra o país e as ilhas à direita deste painel. */}
+          <div
+            data-scene-panel
+            className="pointer-events-auto flex flex-col gap-5 rounded-3xl p-6 glass sm:p-8 lg:col-span-6 xl:col-span-5"
+          >
             <p className="flex items-center gap-2 kicker">
               <span
                 aria-hidden

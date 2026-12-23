@@ -3,6 +3,7 @@ import * as THREE from "three";
 import {
   approachShot,
   belowHeader,
+  besideShot,
   blendShots,
   fogScale,
   FOG_FAR,
@@ -19,7 +20,7 @@ import {
 import { easeFactor } from "@/lib/scene/layers";
 import { NARROW_MAX, type Frames, type Shot, type Weights } from "@/lib/scene/shots";
 
-import { headerBottom, pageFrame } from "./dom";
+import { besidePanel, headerBottom, pageFrame } from "./dom";
 
 export interface CameraStep {
   camera: THREE.Camera;
@@ -61,11 +62,12 @@ export function stepCamera({
   // Com "reduzir movimento", a câmara fica na vista geral.
   const shown: Weights = reduced ? { hero: 1 } : weights;
   const focusFrame = focusAnchor ? pageFrame() : undefined;
+  const side = focusAnchor || narrow ? undefined : besidePanel(size.width);
   let goal: Shot = focusAnchor
     ? focusShot(focusAnchor, { narrow, wide, frame: focusFrame, aspect })
     : narrow
       ? narrowShots(shown, frames, aspect)
-      : blendShots(shown, wide);
+      : blendShots(shown, wide, side && besideShot(side, aspect));
   if (!narrow) goal = belowHeader(goal, headerBottom(), size.height);
   const bandBottom = mapBandBottom({
     narrow,
@@ -82,14 +84,15 @@ export function stepCamera({
 
   camera.position.set(...orbitPosition(c, p.sx, p.sy));
   camera.lookAt(c.x, c.y, 0);
-  // O alvo à altura fy do ecrã: desloca-se a imagem (como uma objetiva descentrada), sem mudar a perspetiva.
+  // O alvo no ponto (fx, fy) do ecrã: desloca-se a imagem (como uma objetiva descentrada), sem mudar a perspetiva.
   const lens = camera as THREE.PerspectiveCamera;
-  const shift = lensShift(c.fy, size.height);
-  if (Math.abs(shift) > 0.5)
-    lens.setViewOffset(size.width, size.height, 0, shift, size.width, size.height);
+  const shiftX = lensShift(c.fx, size.width);
+  const shiftY = lensShift(c.fy, size.height);
+  if (Math.abs(shiftX) > 0.5 || Math.abs(shiftY) > 0.5)
+    lens.setViewOffset(size.width, size.height, shiftX, shiftY, size.width, size.height);
   else if (lens.view?.enabled) lens.clearViewOffset();
   if (scene.fog instanceof THREE.Fog) {
-    const far = fogScale(narrow, c.distance);
+    const far = fogScale(narrow ? 1 : side ? (shown.hero ?? 0) : 0, c.distance);
     scene.fog.near = FOG_NEAR * far;
     scene.fog.far = FOG_FAR * far;
   }

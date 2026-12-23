@@ -7,6 +7,7 @@ import {
   type Frames,
   type SceneKey,
   type Shot,
+  type Side,
   type Subject,
   type Weights,
 } from "./shots";
@@ -23,7 +24,7 @@ export const degToRad = (degrees: number) => degrees * DEG2RAD;
 
 export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-const SHOT_KEYS = ["x", "y", "distance", "tilt", "turn", "fy"] as const;
+const SHOT_KEYS = ["x", "y", "distance", "tilt", "turn", "fy", "fx"] as const;
 
 /** Sem espaço medido, o mapa fica um pouco acima do meio, em meio ecrã. */
 const DEFAULT_FRAME: Frame = { c: 0.45, b: 0.5 };
@@ -47,12 +48,13 @@ export function frameShot(s: Subject, frame: Frame | undefined, aspect: number):
     tilt: s.tilt,
     turn: s.turn,
     fy: clamp(f.c, 0.2, 0.75),
+    fx: 0.5,
   };
 }
 
 /** A média das vistas, cada uma com o seu peso. */
 export function mix(parts: [Shot, number][]): Shot {
-  const s: Shot = { x: 0, y: 0, distance: 0, tilt: 0, turn: 0, fy: 0 };
+  const s: Shot = { x: 0, y: 0, distance: 0, tilt: 0, turn: 0, fy: 0, fx: 0 };
   for (const [shot, w] of parts) for (const key of SHOT_KEYS) s[key] += shot[key] * w;
   return s;
 }
@@ -60,14 +62,35 @@ export function mix(parts: [Shot, number][]): Shot {
 const entries = (weights: Weights) => Object.entries(weights) as [SceneKey, number][];
 
 /** Ecrãs largos: o painel fica à esquerda e o assunto à direita do centro. */
-export function blendShots(weights: Weights, wide: boolean): Shot {
-  const s = mix(entries(weights).map(([k, w]) => [{ ...SHOTS[k], fy: 0.5 }, w]));
+function wideShot(key: SceneKey, wide: boolean): Shot {
+  const s = { ...SHOTS[key], fy: 0.5, fx: 0.5 };
   // Largo mas ao alto (um tablet grande ao alto): o mapa vai ao centro e afasta-se.
-  if (!wide) {
-    s.x += 150;
-    s.distance *= 1.55;
-  }
-  return s;
+  return wide ? s : { ...s, x: s.x + 150, distance: s.distance * 1.55 };
+}
+
+/**
+ * A primeira vista em ecrãs largos: o país inteiro, com as caixas das ilhas,
+ * no espaço livre ao lado do painel (que as tapava). Nunca mais perto do que
+ * a vista normal; afasta-se só o que for preciso para caber na largura.
+ */
+export function besideShot({ left, right }: Side, aspect: number): Shot {
+  const { x, w } = SUBJECTS.hero;
+  const width = Math.max(0.2, right - left);
+  const byWidth = w / 2 / (Math.tan(degToRad(FOV / 2)) * aspect * width);
+  return {
+    ...SHOTS.hero,
+    x,
+    distance: Math.max(SHOTS.hero.distance, byWidth * 1.1),
+    fy: 0.5,
+    fx: (left + right) / 2,
+  };
+}
+
+/** Ecrãs largos: a média das vistas; a primeira usa o espaço ao lado do painel, quando medido. */
+export function blendShots(weights: Weights, wide: boolean, beside?: Shot): Shot {
+  return mix(
+    entries(weights).map(([k, w]) => [k === "hero" && beside ? beside : wideShot(k, wide), w]),
+  );
 }
 
 /** Ecrãs estreitos: cada assunto enquadrado no espaço da sua secção. */
@@ -93,6 +116,7 @@ export function focusShot(
     tilt: FOCUS_SUBJECT.tilt,
     turn: FOCUS_SUBJECT.turn,
     fy: 0.5,
+    fx: 0.5,
   };
 }
 
@@ -145,6 +169,7 @@ const SETTLED: Record<(typeof SHOT_KEYS)[number], number> = {
   tilt: 0.02,
   turn: 0.02,
   fy: 0.0005,
+  fx: 0.0005,
 };
 
 /**
@@ -187,13 +212,16 @@ export function orbitPosition(c: Shot, sx: number, sy: number): [number, number,
   ];
 }
 
-/** Quanto deslocar a imagem (em px) para o alvo ficar à altura fy do ecrã. */
-export const lensShift = (fy: number, height: number) => (0.5 - fy) * height;
+/** Quanto deslocar a imagem (em px) para o alvo ficar nessa fração (fx ou fy) do ecrã. */
+export const lensShift = (fraction: number, size: number) => (0.5 - fraction) * size;
 
 /** O nevoeiro: começa e acaba a estas distâncias da câmara. */
 export const FOG_NEAR = 1400;
 export const FOG_FAR = 5200;
 
-/** De mais longe (em ecrãs estreitos), o nevoeiro recua para o país não se apagar. */
-export const fogScale = (narrow: boolean, distance: number) =>
-  narrow ? Math.max(1, distance / 1900) : 1;
+/**
+ * De mais longe, o nevoeiro recua para o país não se apagar: em ecrãs
+ * estreitos sempre, nos largos conforme o peso da primeira vista (0 a 1).
+ */
+export const fogScale = (recede: number, distance: number) =>
+  1 + recede * Math.max(0, distance / 1900 - 1);

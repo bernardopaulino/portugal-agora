@@ -19,6 +19,8 @@ export interface View {
 export interface Shot extends View {
   /** Altura do ecrã (0 em cima, 1 em baixo) onde fica o alvo. */
   fy: number;
+  /** Largura do ecrã (0 à esquerda, 1 à direita) onde fica o alvo. */
+  fx: number;
 }
 
 /** O que cada secção mostra em ecrãs estreitos: centro e tamanho (w × h) no mundo da cena. */
@@ -35,6 +37,12 @@ export interface Subject {
 export interface Frame {
   c: number;
   b: number;
+}
+
+/** O espaço livre ao lado do painel, em fração da largura do ecrã. */
+export interface Side {
+  left: number;
+  right: number;
 }
 
 /** Quanto pesa cada secção visível (somam 1). */

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   approachShot,
   belowHeader,
+  besideShot,
   blendShots,
   clamp,
   degToRad,
@@ -26,12 +27,17 @@ const shot = (over: Partial<Shot> = {}): Shot => ({
   tilt: 40,
   turn: 0,
   fy: 0.5,
+  fx: 0.5,
   ...over,
 });
 
 describe("vistas por secção", () => {
   it("ecrãs largos: só uma secção dá a sua vista, com o alvo a meio do ecrã", () => {
-    expect(blendShots({ incendios: 1 }, true)).toEqual({ ...SHOTS.incendios, fy: 0.5 });
+    expect(blendShots({ incendios: 1 }, true)).toEqual({
+      ...SHOTS.incendios,
+      fy: 0.5,
+      fx: 0.5,
+    });
   });
 
   it("entre duas secções, a média pesada das vistas", () => {
@@ -48,7 +54,30 @@ describe("vistas por secção", () => {
   });
 
   it("mix sem partes dá a vista vazia", () => {
-    expect(mix([])).toEqual({ x: 0, y: 0, distance: 0, tilt: 0, turn: 0, fy: 0 });
+    expect(mix([])).toEqual({ x: 0, y: 0, distance: 0, tilt: 0, turn: 0, fy: 0, fx: 0 });
+  });
+
+  it("a primeira vista cabe ao lado do painel, com as ilhas, centrada no espaço livre", () => {
+    const tan = Math.tan(degToRad(FOV / 2));
+    for (const [side, aspect] of [
+      [{ left: 0.42, right: 0.98 }, 1.6],
+      [{ left: 0.52, right: 0.97 }, 1.33],
+      [{ left: 0.52, right: 0.97 }, 0.75],
+      [{ left: 0.45, right: 0.99 }, 2.4],
+    ] as const) {
+      const s = besideShot(side, aspect);
+      expect(s.fx).toBeCloseTo((side.left + side.right) / 2);
+      // A largura do mundo que se vê no espaço livre chega para o assunto inteiro.
+      const seen = 2 * tan * s.distance * aspect * (side.right - side.left);
+      expect(seen).toBeGreaterThan(SUBJECTS.hero.w);
+      expect(s.distance).toBeGreaterThanOrEqual(SHOTS.hero.distance);
+    }
+  });
+
+  it("só a primeira vista usa o espaço ao lado do painel", () => {
+    const beside = besideShot({ left: 0.42, right: 0.98 }, 1.6);
+    expect(blendShots({ hero: 1 }, true, beside)).toEqual(beside);
+    expect(blendShots({ avisos: 1 }, true, beside)).toEqual(blendShots({ avisos: 1 }, true));
   });
 });
 
@@ -92,6 +121,7 @@ describe("página de um distrito", () => {
       tilt: 48,
       turn: -12,
       fy: 0.5,
+      fx: 0.5,
     });
     expect(focusShot([100, 200], { narrow: false, wide: false, aspect: 0.9 })).toMatchObject({
       x: 100,
@@ -185,9 +215,10 @@ describe("movimento da câmara", () => {
   it("deslocamento da imagem, nevoeiro e utilitários", () => {
     expect(lensShift(0.5, 800)).toBe(0);
     expect(lensShift(0.25, 800)).toBe(200);
-    expect(fogScale(false, 5000)).toBe(1);
-    expect(fogScale(true, 1000)).toBe(1);
-    expect(fogScale(true, 3800)).toBe(2);
+    expect(fogScale(0, 5000)).toBe(1);
+    expect(fogScale(1, 1000)).toBe(1);
+    expect(fogScale(1, 3800)).toBe(2);
+    expect(fogScale(0.5, 3800)).toBe(1.5);
     expect(clamp(5, 0, 1)).toBe(1);
     expect(degToRad(180)).toBeCloseTo(Math.PI);
   });
