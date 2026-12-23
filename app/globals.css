@@ -1,6 +1,4 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
 
 /* O tema é resolvido por um script inline em <head> que define data-theme. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));

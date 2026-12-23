@@ -8,7 +8,7 @@ import { HISTORY_RANGES, useHistory, type HistoryRange } from "@/lib/hooks/histo
 import { useI18n } from "@/lib/i18n/client";
 import { formatStamp } from "@/lib/time/format";
 
-import { Chip } from "@/components/status/chip";
+import { ChipGroup } from "@/components/status/chip";
 
 /*
  * Incêndios ativos no país ao longo do período: uma linha de 2 px, eixo
@@ -67,13 +67,15 @@ export function FireHistory() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div role="radiogroup" aria-label={t.history.range} className="flex flex-wrap gap-2">
-        {(Object.keys(HISTORY_RANGES) as HistoryRange[]).map((r) => (
-          <Chip key={r} role="radio" pressed={range === r} onClick={() => setRange(r)}>
-            {t.history.ranges[r]}
-          </Chip>
-        ))}
-      </div>
+      <ChipGroup
+        label={t.history.range}
+        value={range}
+        onChange={setRange}
+        options={(Object.keys(HISTORY_RANGES) as HistoryRange[]).map((r) => ({
+          value: r,
+          label: t.history.ranges[r],
+        }))}
+      />
       <p className="text-base">
         {t.history.firesSummary(latest.f, peak.f, formatStamp(Date.parse(peak.t), locale))}
       </p>

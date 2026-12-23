@@ -78,3 +78,20 @@ test("o mapa do risco de incêndio mostra hoje ou amanhã", async ({ page }) => 
   await page.getByRole("radio", { name: "Qualidade do ar", exact: true }).click();
   await expect(days).toHaveCount(0);
 });
+
+test("as escolhas do mapa mudam com as setas e são uma só paragem do Tab", async ({ page }) => {
+  await page.goto("/risco");
+  const layers = page.getByRole("radiogroup").filter({
+    has: page.getByRole("radio", { name: "Risco de incêndio", exact: true }),
+  });
+  const risk = layers.getByRole("radio", { name: "Risco de incêndio", exact: true });
+  const air = layers.getByRole("radio", { name: "Qualidade do ar", exact: true });
+  await risk.click();
+  await page.keyboard.press("ArrowRight");
+  await expect(air).toBeFocused();
+  await expect(air).toBeChecked();
+  await expect(risk).not.toBeChecked();
+  // O Tab sai do grupo, em vez de passar por cada opção.
+  await page.keyboard.press("Tab");
+  await expect(layers.getByRole("radio").and(page.locator(":focus"))).toHaveCount(0);
+});
