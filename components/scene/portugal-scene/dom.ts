@@ -1,9 +1,10 @@
 import { frameFromRect, type SectionBox } from "@/lib/scene/sections";
-import type { Frame, SceneKey } from "@/lib/scene/shots";
+import type { Frame, SceneKey, Side } from "@/lib/scene/shots";
 
 /*
  * O que a cena lê da página a cada passo: as secções (data-scene), os
- * espaços para o mapa (data-scene-frame) e o cabeçalho fixo.
+ * espaços para o mapa (data-scene-frame), o painel do boletim
+ * (data-scene-panel) e o cabeçalho fixo.
  */
 
 /** Um espaço para o mapa, em fração da altura do ecrã. */
@@ -32,6 +33,16 @@ export function readSections(): SectionBox[] {
     });
   }
   return out;
+}
+
+/** Margem entre o país e o painel ou a borda do ecrã, em px. */
+const SIDE_GAP = 24;
+
+/** O espaço à direita do painel do boletim (ecrãs largos), em fração da largura. */
+export function besidePanel(width: number): Side | undefined {
+  const panel = document.querySelector("[data-scene-panel]")?.getBoundingClientRect();
+  if (!panel || panel.width === 0) return undefined;
+  return { left: (panel.right + SIDE_GAP) / width, right: 1 - SIDE_GAP / width };
 }
 
 /** Até onde desce o cabeçalho fixo, em px (0 sem cabeçalho). */
