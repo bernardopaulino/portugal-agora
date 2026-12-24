@@ -92,6 +92,19 @@ export const en: Dictionary = {
     unknown: "No data",
   },
   levelAdjective: { none: "green", yellow: "yellow", orange: "orange", red: "red" },
+  search: {
+    open: "Search for a municipality or district",
+    title: "Find a place",
+    label: "Name of the municipality or district",
+    placeholder: "For example, Sintra",
+    hint: "Type the name of a municipality or a district.",
+    none: "No municipality or district with that name. If you were looking for a parish or a village, try its municipality.",
+    results: "Results",
+    close: "Close search",
+    district: "District",
+    region: "Autonomous region",
+    concelho: (district) => `Municipality, ${district}`,
+  },
   observed: {
     heading: "Weather now",
     station: (name, time) => `${name} station, observed at ${time}.`,
@@ -636,6 +649,13 @@ export const en: Dictionary = {
     relief: "Relief",
     heightLegend:
       "Each municipality's height repeats its risk class (1 to 5), as does the colour. It is not relief.",
+  },
+  error: {
+    title: "This page ran into a problem.",
+    body: "It wasn't anything you did. Try again; if it keeps happening, come back in a little while. In an emergency, call 112.",
+    retry: "Try again",
+    emergency: "In an emergency",
+    sources: "Meanwhile, official information is at",
   },
   notFound: {
     title: "This page doesn't exist.",

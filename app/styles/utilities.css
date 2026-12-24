@@ -33,8 +33,14 @@
     "picker picker picker"
     "nav nav nav";
   align-items: center;
-  column-gap: 0.75rem;
+  /* A coluna do meio já separa: num telemóvel de 360 px, cada pixel conta para os três botões. */
+  column-gap: 0.25rem;
   row-gap: 0.5rem;
+}
+@media (min-width: 640px) {
+  .header-grid {
+    column-gap: 0.75rem;
+  }
 }
 @media (min-width: 1024px) {
   .header-grid {

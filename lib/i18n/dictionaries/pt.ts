@@ -103,6 +103,20 @@ export const pt = {
     orange: "laranja",
     red: "vermelho",
   } satisfies Record<LevelKey, string>,
+  /** A pesquisa de concelhos e distritos (a lupa do cabeçalho). */
+  search: {
+    open: "Procurar concelho ou distrito",
+    title: "Procurar um sítio",
+    label: "Nome do concelho ou do distrito",
+    placeholder: "Por exemplo, Sintra",
+    hint: "Escreva o nome de um concelho ou de um distrito.",
+    none: "Nenhum concelho ou distrito com esse nome. Se procurou uma freguesia ou uma localidade, tente o concelho.",
+    results: "Resultados",
+    close: "Fechar a pesquisa",
+    district: "Distrito",
+    region: "Região autónoma",
+    concelho: (district: string) => `Concelho, ${district}`,
+  },
   /** Observações da estação do IPMA mais próxima da capital (página do distrito). */
   observed: {
     heading: "Tempo agora",
@@ -677,6 +691,14 @@ export const pt = {
     relief: "Relevo",
     heightLegend:
       "A altura de cada concelho repete a classe de risco (1 a 5), tal como a cor. Não é relevo.",
+  },
+  /** Quando uma página falha a desenhar-se (app/[lang]/error.tsx). */
+  error: {
+    title: "Esta página teve um problema.",
+    body: "Não foi nada que tenha feito. Tente de novo; se continuar, volte daqui a pouco. Em caso de emergência, ligue 112.",
+    retry: "Tentar de novo",
+    emergency: "Em caso de emergência",
+    sources: "Entretanto, a informação oficial está em",
   },
   notFound: {
     title: "Esta página não existe.",
