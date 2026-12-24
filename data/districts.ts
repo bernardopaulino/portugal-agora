@@ -287,6 +287,12 @@ export function ipmaAreaLabel(area: string): string {
   return ipmaAreaNames[area] ?? districtForIpmaArea(area)?.name ?? area;
 }
 
+/** "Açores, Grupo Central" → "Grupo Central"; "Madeira, costa norte" → "Costa norte". */
+export function ipmaAreaShortName(label: string): string {
+  const short = label.slice(label.indexOf(", ") + 1).trim();
+  return short.charAt(0).toUpperCase() + short.slice(1);
+}
+
 /**
  * Que regiões tem cada fonte. O Fogos.pt publica incêndios do continente
  * (ANEPC) e da Madeira; os Açores não. O risco de incêndio do IPMA é só do

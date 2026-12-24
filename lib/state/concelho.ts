@@ -1,5 +1,7 @@
+import { concelhoTowns } from "@/data/concelho-towns";
 import { concelhos, type Concelho } from "@/data/concelhos";
 import { fireDataRegions, type District } from "@/data/districts";
+import { warningAreasOf } from "@/data/warning-areas";
 import { distanceKm } from "@/lib/geo/geometry";
 import type { Weather } from "@/lib/hooks/weather";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -20,13 +22,14 @@ import { formatNumber } from "@/lib/time/format";
 
 import type { CountryState } from "./aggregate";
 import type { ConcelhoRisk } from "./district";
-import { districtShownLevel } from "./levels";
+import { areasShownLevel } from "./levels";
+import { warningTiming } from "./timing";
 import { riskLevel } from "./topics";
 import { warningTypes } from "./warnings";
 
 /*
  * O que interessa a um concelho, tirado do estado do país e do tempo: os
- * avisos do distrito, os incêndios e sismos perto (incluem os concelhos
+ * avisos da sua área (o distrito; nas ilhas, o grupo ou a zona), os incêndios e sismos perto (incluem os concelhos
  * vizinhos: um incêndio na fronteira também importa), o risco dos
  * concelhos mais próximos, a estação e o ponto do mar mais próximos, e o
  * resumo num relance (um mosaico por tema).
@@ -40,9 +43,47 @@ export const QUAKE_RADIUS_KM = 30;
 export const SEA_RADIUS_KM = 40;
 /** Concelhos vizinhos na tabela do risco. */
 export const RISK_NEIGHBOURS = 4;
+/**
+ * Na escolha da estação, quantos metros de diferença de altitude pesam como
+ * 1 km de distância (100 m ≈ 0,65 °C, tanto como uns 5 km). Sem isto, a
+ * Horta mostrava a temperatura de uma estação a 880 m de altitude.
+ */
+export const ALTITUDE_M_PER_KM = 20;
+
+const towns = new Map(
+  concelhoTowns.map(([dico, lon, lat, altitude]) => [dico, { lon, lat, altitude }]),
+);
+
+export interface NearestStation {
+  observation: StationObservation;
+  /** Distância à sede do concelho. */
+  km: number;
+  /** Quantos metros a estação está acima (ou abaixo, negativo) da sede; null sem altitude. */
+  climb: number | null;
+}
+
+/** A estação que melhor descreve o tempo na sede do concelho: perto e a uma altitude parecida. */
+export function nearestStation(
+  stations: StationObservation[],
+  concelho: Concelho,
+): NearestStation | null {
+  const town = towns.get(concelho.dico);
+  const point: [number, number] = town ? [town.lon, town.lat] : concelho.point;
+  let best: (NearestStation & { score: number }) | null = null;
+  for (const observation of stations) {
+    const km = distanceKm(observation.coordinates, point);
+    const climb =
+      town && observation.altitude != null ? observation.altitude - town.altitude : null;
+    const score = km + Math.abs(climb ?? 0) / ALTITUDE_M_PER_KM;
+    if (!best || score < best.score) best = { observation, km, climb, score };
+  }
+  return best && { observation: best.observation, km: best.km, climb: best.climb };
+}
 
 export interface ConcelhoNearby {
-  /** Avisos em vigor ou previstos no distrito (o IPMA não os emite por concelho). */
+  /** As áreas de aviso do IPMA que cobrem o concelho (ver data/warning-areas.ts). */
+  warningAreas: string[];
+  /** Avisos em vigor ou previstos nessas áreas (o IPMA não os emite por concelho). */
   warnings: WarningEvent[];
   /** O Fogos.pt cobre a região do concelho. */
   firesCovered: boolean;
@@ -55,8 +96,7 @@ export interface ConcelhoNearby {
   showQuakes: boolean;
   /** O concelho e os mais próximos, com o risco de hoje e de amanhã. */
   riskRows: ConcelhoRisk[];
-  /** A estação com temperatura mais próxima do centro do concelho. */
-  station: { observation: StationObservation; km: number } | null;
+  station: NearestStation | null;
   /** O ponto de previsão do mar mais próximo, se o concelho tiver costa perto. */
   seaSpot: SeaSpot | undefined;
   air: AirQualityReading | undefined;
@@ -74,8 +114,9 @@ export function concelhoNearby(
   const near = (point: [number, number] | undefined, km: number) =>
     point !== undefined && distanceKm(point, concelho.point) <= km;
 
+  const warningAreas = warningAreasOf(concelho);
   const warnings = (state.warnings.data ?? []).filter(
-    (w) => w.severity !== "none" && w.place.district === district.slug,
+    (w) => w.severity !== "none" && warningAreas.includes(w.area),
   );
   const firesCovered = fireDataRegions.includes(district.region);
   // No concelho (pelo código do Fogos.pt) ou perto, num concelho vizinho.
@@ -106,13 +147,7 @@ export function concelhoNearby(
         }))
     : [];
 
-  const station = (weather?.stations.data ?? []).reduce<ConcelhoNearby["station"]>(
-    (best, observation) => {
-      const km = distanceKm(observation.coordinates, concelho.point);
-      return !best || km < best.km ? { observation, km } : best;
-    },
-    null,
-  );
+  const station = nearestStation(weather?.stations.data ?? [], concelho);
   const seaSpot = (weather?.sea.data?.[district.slug] ?? [])
     .map((spot) => ({ spot, km: distanceKm(spot.coordinates, concelho.point) }))
     .filter((s) => s.km <= SEA_RADIUS_KM)
@@ -125,6 +160,7 @@ export function concelhoNearby(
   const uv = ownUv?.length ? ownUv : state.uv.data?.filter((u) => u.district === district.slug);
 
   return {
+    warningAreas,
     warnings,
     firesCovered,
     fires,
@@ -161,7 +197,7 @@ export function concelhoTiles(
   days: ForecastDay[] | null,
   t: Dictionary,
 ): ConcelhoTile[] {
-  const { warnings, firesCovered, activeFires, quakes, station, air } = nearby;
+  const { warnings, warningAreas, firesCovered, activeFires, quakes, station, air } = nearby;
   const risk = state.fireRisk.data;
   const riskToday = risk?.today.byDico[concelho.dico];
   const riskTomorrow = risk?.tomorrow.byDico[concelho.dico];
@@ -170,12 +206,12 @@ export function concelhoTiles(
     {
       id: "avisos",
       label: t.concelho.summaryWarnings,
-      level: districtShownLevel(state, district.slug),
+      level: areasShownLevel(state, warningAreas),
       detail:
         warnings.length > 0
-          ? warningTypes(warnings, t)
+          ? `${warningTypes(warnings, t)}. ${warningTiming(warnings, new Date(state.generatedAt), t)}`
           : state.levelKnown
-            ? t.inPlace(district)
+            ? t.inZone(district, warningAreas)
             : undefined,
       href: "#avisos",
     },

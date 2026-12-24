@@ -61,7 +61,7 @@ export function DistrictPicker() {
         // Para os testes saberem quando o seletor já reage.
         data-ready={hydrated ? "" : undefined}
         // Abaixo de 360 px, menos margem dentro do botão, para "Todo o país" caber inteiro.
-        className="h-11 w-full min-w-0 cursor-pointer appearance-none rounded-full glass-button pr-11 pl-4 font-display text-base font-medium max-[359px]:pr-8 max-[359px]:pl-3 lg:w-56"
+        className="h-11 w-full min-w-0 cursor-pointer appearance-none rounded-full glass-button pr-11 pl-4 font-display text-base font-medium text-ellipsis max-[359px]:pr-8 max-[359px]:pl-3 lg:w-52"
       >
         <option value="">{t.header.wholeCountry}</option>
         <optgroup label={t.header.mainland}>

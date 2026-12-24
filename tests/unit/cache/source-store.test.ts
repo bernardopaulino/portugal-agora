@@ -57,6 +57,21 @@ describe("fetchJsonIfChanged", () => {
 });
 
 describe("leitura das fontes", () => {
+  it("diz de quando é o ficheiro, mesmo que a fonte o confirme (304) horas depois", async () => {
+    respond = () =>
+      Response.json([warning("2026-11-15T18:00:00")], {
+        headers: { ETag: '"v1"', "Last-Modified": "Sun, 15 Nov 2026 07:15:00 GMT" },
+      });
+    expect(await getWarnings("await")).toMatchObject({ dataAt: "2026-11-15T07:15:00.000Z" });
+    respond = () => new Response(null, { status: 304 });
+    vi.setSystemTime(new Date("2026-11-15T15:00:00Z"));
+    expect(await getWarnings("await")).toMatchObject({
+      status: "ok",
+      fetchedAt: "2026-11-15T15:00:00.000Z",
+      dataAt: "2026-11-15T07:15:00.000Z",
+    });
+  });
+
   it("sem dados vai à fonte; depois lê sem perguntar até à hora de verificar", async () => {
     const first = await getWarnings("await");
     expect(first.status).toBe("ok");

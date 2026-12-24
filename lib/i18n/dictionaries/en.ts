@@ -1,5 +1,6 @@
 import { concelhoNameEn } from "@/data/concelho-names-en";
 import { districtForIpmaArea, ipmaAreaNamesEn, type District } from "@/data/districts";
+import { zonePhrase, zonePhrases } from "@/data/warning-areas";
 import { translateTerm } from "@/lib/i18n/terms";
 
 import { capitalizeEn, joinWith, plural } from "./grammar";
@@ -91,6 +92,19 @@ export const en: Dictionary = {
     unknown: "No data",
   },
   levelAdjective: { none: "green", yellow: "yellow", orange: "orange", red: "red" },
+  search: {
+    open: "Search for a municipality or district",
+    title: "Find a place",
+    label: "Name of the municipality or district",
+    placeholder: "For example, Sintra",
+    hint: "Type the name of a municipality or a district.",
+    none: "No municipality or district with that name. If you were looking for a parish or a village, try its municipality.",
+    results: "Results",
+    close: "Close search",
+    district: "District",
+    region: "Autonomous region",
+    concelho: (district) => `Municipality, ${district}`,
+  },
   observed: {
     heading: "Weather now",
     station: (name, time) => `${name} station, observed at ${time}.`,
@@ -143,7 +157,9 @@ export const en: Dictionary = {
     testFailed: "Could not send it. Turn notifications off and on again.",
     heading: "Notifications",
     intro: (inPlace) =>
-      `Get a notification on this device when IPMA issues or raises a warning ${inPlace}.`,
+      `Get a notification on this device when IPMA issues a new warning, or raises an existing one, ${inPlace}.`,
+    zones: "Areas",
+    still: (warnings) => `Still in place: ${warnings}`,
     enable: "Turn on notifications",
     disable: "Turn off notifications",
     on: (inPlace) => `Notifications are on for warnings ${inPlace}.`,
@@ -154,7 +170,7 @@ export const en: Dictionary = {
       "This browser does not support notifications. On iPhone and iPad, add the site to the Home Screen first.",
     error: "Could not save your choice. Please try again shortly.",
     privacy:
-      "We only store this browser’s technical notification address, the chosen districts, the level and whether you want wildfires and earthquakes. Turning it off deletes everything.",
+      "We only store this browser’s technical notification address, the chosen districts (and areas, in the islands), the level and whether you want wildfires and earthquakes. Turning it off deletes everything.",
   },
   history: {
     heading: "Last 7 days",
@@ -208,18 +224,19 @@ export const en: Dictionary = {
       region === "continente"
         ? `Municipality in ${district} district`
         : `Municipality in ${region === "acores" ? "the Azores" : "Madeira"}`,
-    intro:
-      "What is happening in the municipality now: IPMA warnings for the district, wildfire risk, active wildfires, nearby earthquakes and the weather at the closest station.",
+    intro: (region) =>
+      `What is happening in the municipality now: IPMA warnings for the ${region === "continente" ? "district" : region === "acores" ? "island group" : "area"}, wildfire risk, active wildfires, nearby earthquakes and the weather at the closest station.`,
     loading: "Loading the data…",
     warningsTitle: "Weather warnings",
-    warningsNote: (inPlace) =>
-      `IPMA issues warnings by district (by island group in the islands), not by municipality. These are the warnings ${inPlace}.`,
+    warningsNote: (region, inZone) =>
+      `IPMA issues warnings by ${region === "continente" ? "district" : region === "acores" ? "island group" : "area (north coast, south coast, mountain areas and Porto Santo)"}, not by municipality. These are the warnings ${inZone}.`,
     warningsNone: (inPlace) => `No weather warnings ${inPlace}.`,
     riskTitle: "Wildfire risk",
     riskMainlandOnly: "IPMA only publishes wildfire risk by municipality on the mainland.",
     firesNotCovered: "Fogos.pt has no data for the Azores.",
     quakesTitle: (km) => `Earthquakes within ${km} km`,
-    stationDistance: (km) => `The station is ${km} km from the centre of the municipality.`,
+    stationDistance: (km, climb) =>
+      `The station is ${km} km from the main town${climb === null ? "" : ` and ${Math.abs(climb)} m ${climb > 0 ? "higher, where it is usually colder" : "lower, where it is usually warmer"}`}.`,
     forecastTitle: (name) => `Forecast for ${name}`,
     hoursTitle: "Next hours",
     hoursNote: "Temperature and chance of rain every 3 hours. Source: IPMA.",
@@ -286,6 +303,7 @@ export const en: Dictionary = {
   },
   districtName: enDistrictName,
   inPlace: (d) => d.en?.inName ?? `in ${enDistrictName(d)}`,
+  inZone: (d, areas) => zonePhrase(d, areas, zonePhrases.en, joinWith("and")) ?? en.inPlace(d),
   capitalName: (d) => d.en?.capital ?? d.capital,
   areaName: (area) => {
     const district = districtForIpmaArea(area);
@@ -304,6 +322,12 @@ export const en: Dictionary = {
     districtCalm: (inPlace) => `No weather warnings ${inPlace}.`,
     districtLevel: (level, types, inPlace) =>
       `${capitalizeEn(en.levelAdjective[level])} ${types} warning${inPlace ? ` ${inPlace}` : ""}.`,
+  },
+  timing: {
+    until: (when) => `in force until ${when}`,
+    from: (when) => `expected from ${when}`,
+    again: (until, when) => `${until} and again from ${when}`,
+    partly: (places) => `in force ${places}, expected in the others`,
   },
   topics: {
     warnings: "Warnings",
@@ -625,6 +649,13 @@ export const en: Dictionary = {
     relief: "Relief",
     heightLegend:
       "Each municipality's height repeats its risk class (1 to 5), as does the colour. It is not relief.",
+  },
+  error: {
+    title: "This page ran into a problem.",
+    body: "It wasn't anything you did. Try again; if it keeps happening, come back in a little while. In an emergency, call 112.",
+    retry: "Try again",
+    emergency: "In an emergency",
+    sources: "Meanwhile, official information is at",
   },
   notFound: {
     title: "This page doesn't exist.",

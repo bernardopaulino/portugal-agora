@@ -48,8 +48,8 @@ export function DistrictWarningsView({ district }: Props) {
             warnings={warnings}
             reference={reference}
             emptyText={t.empty.warningsDistrict(inPlace)}
-            // Nos Açores os avisos são por grupo de ilhas; num distrito, o local é redundante.
-            showPlaces={district.region === "acores"}
+            // Nas ilhas os avisos são por grupo ou por zona; num distrito, o local é redundante.
+            showPlaces={district.region !== "continente"}
           />
         ) : (
           <EmptyState>{t.empty.warningsDown}</EmptyState>

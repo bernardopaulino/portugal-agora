@@ -57,13 +57,20 @@ export function districtHeadline(
   if (!known) return t.headline.districtNoData(t.districtName(district));
   const own = warnings.filter((w) => w.place.district === district.slug);
   if (own.length === 0) return t.headline.districtCalm(t.inPlace(district));
+  // Nas ilhas diz-se em que zona: "no Grupo Central dos Açores". O lugar só se repete se mudar.
+  let last = "";
   return (["red", "orange", "yellow"] as const)
-    .map((level) => {
-      const types = own.filter((w) => w.severity === level);
-      return types.length ? { level, types: warningTypes(types, t) } : null;
+    .flatMap((level) => {
+      const items = own.filter((w) => w.severity === level);
+      if (items.length === 0) return [];
+      const place = t.inZone(
+        district,
+        items.map((w) => w.area),
+      );
+      const shown = place === last ? "" : place;
+      last = place;
+      return [t.headline.districtLevel(level, warningTypes(items, t), shown)];
     })
-    .filter((x) => x !== null)
-    .map((g, i) => t.headline.districtLevel(g.level, g.types, i === 0 ? t.inPlace(district) : ""))
     .join(" ");
 }
 

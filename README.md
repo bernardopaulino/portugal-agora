@@ -37,7 +37,7 @@ Os dados atualizam-se sozinhos a cada minuto, o site funciona sem rede com os ú
 | 🌍 **Sismos**                | Últimos 7 dias no continente, Açores e Madeira, cada sismo à sua profundidade num bloco 3D da crosta |
 | 🌲 **Risco de incêndio**     | Por concelho, hoje e amanhã, com a altura de cada concelho a repetir a classe de risco               |
 | 🌬️ **Qualidade do ar e UV**  | Estimativa Copernicus CAMS nas capitais de distrito e índice UV do IPMA                              |
-| 🌦️ **Tempo e mar**           | Previsão a 5 dias, observação na estação mais próxima e estado do mar nos distritos com costa        |
+| 🌦️ **Tempo e mar**           | Previsão a 5 dias, observação na estação mais representativa e estado do mar nos distritos com costa |
 | 📍 **Perto de mim**          | A localização passa a distrito e concelho **no próprio dispositivo**; nada é enviado ao servidor     |
 
 <table>
@@ -72,7 +72,7 @@ WCAG 2.2 AA, verificado com axe em cada build. Letra Atkinson Hyperlegible Next 
 | Risco de incêndio rural por concelho       | IPMA (só continente)                                                                                    | 15 min      |
 | Índice UV                                  | IPMA                                                                                                    | 30 min      |
 | Previsão a 5 dias (capitais, concelhos)    | IPMA                                                                                                    | 1 h         |
-| Tempo observado (estações)                 | IPMA (estação mais próxima da capital de cada distrito)                                                 | 10 min      |
+| Tempo observado (estações)                 | IPMA (a estação mais próxima; nos concelhos, conta também a altitude)                                   | 10 min      |
 | Estado do mar (12 pontos da costa)         | IPMA (hoje e os 2 dias seguintes)                                                                       | 1 h         |
 | Incêndios ativos                           | [Fogos.pt](https://fogos.pt) (dados ANEPC), requer chave                                                | 2–4 min     |
 | Qualidade do ar e pólen (estimativa)       | [Open-Meteo](https://open-meteo.com) / Copernicus CAMS, CC BY 4.0                                       | 30 min      |

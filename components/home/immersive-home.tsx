@@ -26,6 +26,7 @@ import { startNavigationFeedback } from "@/components/layout/navigation-progress
 import { DistrictIndex } from "@/components/boletim/district-index";
 import { BulletinStamp } from "@/components/boletim/bulletin-stamp";
 import { LowerThird, MapLegend, TopicList } from "@/components/boletim/parts";
+import { WarningTiming } from "@/components/boletim/warning-timing";
 import { Section } from "@/components/status/section";
 
 // A cena (three) chega depois do primeiro desenho; até lá, e sem WebGL, fica o mapa SVG.
@@ -157,6 +158,9 @@ export function ImmersiveHome() {
             >
               {live ? countryHeadline(live.levelKnown, live.districts, t) : t.meta.homeKicker}
             </h1>
+            {live?.levelKnown ? (
+              <WarningTiming warnings={live.warnings.data ?? []} reference={reference} />
+            ) : null}
             <BulletinStamp iso={live?.generatedAt} />
             <MyPlace state={live ?? null} />
             {live ? (

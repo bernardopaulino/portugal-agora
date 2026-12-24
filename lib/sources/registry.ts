@@ -131,6 +131,14 @@ function later(task: () => Promise<unknown>) {
   }
 }
 
+/** De quando é o ficheiro mais recente da fonte (Last-Modified), se ela o disser. */
+function newestFile(entry: Entry<unknown>): { dataAt?: string } {
+  const times = Object.values(entry.meta?.validators ?? {})
+    .map((v) => Date.parse(v.lastModified ?? ""))
+    .filter(Number.isFinite);
+  return times.length > 0 ? { dataAt: new Date(Math.max(...times)).toISOString() } : {};
+}
+
 function toResult<T>(def: SourceDef<T>, entry: Entry<T>, now: Date): SourceResult<T> {
   const name = sourceNames[def.id];
   if (entry.data === undefined) {
@@ -151,10 +159,11 @@ function toResult<T>(def: SourceDef<T>, entry: Entry<T>, now: Date): SourceResul
       status: "stale",
       data,
       fetchedAt,
+      ...newestFile(entry),
       message: `${name} sem resposta. A mostrar os últimos dados obtidos.`,
     };
   }
-  return { id: def.id, status: "ok", data, fetchedAt };
+  return { id: def.id, status: "ok", data, fetchedAt, ...newestFile(entry) };
 }
 
 type Results<D extends readonly SourceDef<unknown>[]> = {

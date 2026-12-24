@@ -82,4 +82,42 @@ describe("sourcesHealth", () => {
     expect(find(report, "fogos").health).toBe("down");
     expect(find(report, "openmeteo-aq").health).toBe("down");
   });
+
+  describe("dados parados: a fonte responde, mas sempre com o mesmo ficheiro", () => {
+    const hoursAgo = (h: number) => minutesAgo(h * 60);
+    const file = (id: SourceResult<never[]>["id"], dataAt: string) => ({ ...ok(id, []), dataAt });
+
+    it("um ficheiro do IPMA parado há horas conta como desatualizado", () => {
+      const report = health({ warnings: file("ipma-warnings", hoursAgo(13)) });
+      expect(report.ok).toBe(false);
+      expect(find(report, "ipma-warnings")).toMatchObject({
+        health: "stale",
+        status: "ok",
+        ageMinutes: 0,
+        frozen: true,
+        dataAt: hoursAgo(13),
+      });
+    });
+
+    it("dentro da folga, e sem hora conhecida, está tudo bem", () => {
+      expect(health({ warnings: file("ipma-warnings", hoursAgo(10)) }).ok).toBe(true);
+      // O UV só é refeito uma ou duas vezes por dia.
+      expect(health({ uv: file("ipma-uv", hoursAgo(20)) }).ok).toBe(true);
+      expect(find(health(), "fogos")).not.toHaveProperty("dataAt");
+    });
+
+    it("nas observações e no ar conta a hora das leituras, não a do ficheiro", () => {
+      const observations = (h: number) => ({
+        ...ok("ipma-observations", {
+          lisboa: { time: hoursAgo(h + 1) },
+          porto: { time: hoursAgo(h) },
+        }),
+        dataAt: now.toISOString(),
+      });
+      const report = (h: number) =>
+        sourcesHealth(aggregate(inputs(), now), now, { observations: observations(h) });
+      expect(report(2).ok).toBe(true);
+      expect(find(report(5), "ipma-observations")).toMatchObject({ health: "stale", frozen: true });
+    });
+  });
 });

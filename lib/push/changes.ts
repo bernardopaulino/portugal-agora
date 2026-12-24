@@ -1,27 +1,44 @@
-import { getDistrict } from "@/data/districts";
-import { getDictionary } from "@/lib/i18n/dictionaries";
+import { districtForIpmaArea, getDistrict } from "@/data/districts";
+import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
 import { localePath, type Locale } from "@/lib/i18n/locales";
-import type { EarthquakeEvent, FireEvent, Severity } from "@/lib/sources/types";
+import {
+  maxSeverity,
+  severityRank,
+  type EarthquakeEvent,
+  type FireEvent,
+  type Severity,
+  type WarningEvent,
+} from "@/lib/sources/types";
 import type { CountryState } from "@/lib/state/aggregate";
+import { districtHeadline } from "@/lib/state/bulletin";
 import { warningTypes } from "@/lib/state/warnings";
 import { formatNumber, formatTime } from "@/lib/time/format";
 
-/*
- * Quando notificar: o nível de um distrito (o aviso mais alto em vigor ou
- * previsto) sobe e chega ao limiar que a pessoa escolheu. Descidas não
- * notificam: a ideia é avisar, não narrar o tempo todo.
- */
+import { chosenAreas, type Threshold } from "./choice";
 
-export type Threshold = Exclude<Severity, "none">;
+/*
+ * Quando notificar: aparece um aviso de um tipo que não havia numa área do
+ * IPMA, ou um que já lá estava sobe de nível, e chega ao limiar que a pessoa
+ * escolheu. Compara-se por área e tipo, e não pelo nível do distrito: com um
+ * laranja de chuva em vigor, um laranja de vento novo também conta. Descidas
+ * e avisos que acabam não notificam: a ideia é avisar, não narrar o tempo.
+ */
 
 export interface Subscriber {
   districts: string[];
+  /** Áreas do IPMA nas ilhas (ver choice.ts); sem elas, o distrito inteiro. */
+  areas?: string[];
   min: Threshold;
   locale: Locale;
 }
 
+/** O nível mais alto de cada tipo de aviso em cada área: { "LSB|Vento": "orange" }. */
+export type WarningLevels = Record<string, Severity>;
+
 export interface Rise {
   slug: string;
+  area: string;
+  type: string;
   from: Severity;
   to: Severity;
 }
@@ -34,43 +51,81 @@ export interface PushPayload {
   tag: string;
 }
 
-const rank: Record<Severity, number> = { none: 0, yellow: 1, orange: 2, red: 3 };
+const keyOf = (area: string, type: string) => `${area}|${type}`;
 
-/** Níveis por distrito, ou null quando os avisos falharam (não se compara nada). */
-export function levelsOf(state: CountryState): Record<string, Severity> | null {
-  if (!state.levelKnown) return null;
-  return Object.fromEntries(Object.values(state.districts).map((d) => [d.slug, d.level]));
+/** Os avisos de agora, ou null quando falharam (não se compara nada). */
+export function warningLevelsOf(state: CountryState): WarningLevels | null {
+  if (!state.levelKnown || !state.warnings.data) return null;
+  const levels: WarningLevels = {};
+  for (const w of state.warnings.data) {
+    if (w.severity === "none") continue;
+    const key = keyOf(w.area, w.type);
+    if (severityRank[w.severity] > severityRank[levels[key] ?? "none"]) levels[key] = w.severity;
+  }
+  // Ordem fixa: o tick compara o texto para saber se precisa de gravar.
+  return Object.fromEntries(Object.entries(levels).sort(([a], [b]) => a.localeCompare(b)));
 }
 
-export function rises(prev: Record<string, Severity>, next: Record<string, Severity>): Rise[] {
-  return Object.entries(next)
-    .filter(([slug, to]) => prev[slug] !== undefined && rank[to] > rank[prev[slug]!])
-    .map(([slug, to]) => ({ slug, from: prev[slug]!, to }));
+export function rises(prev: WarningLevels, next: WarningLevels): Rise[] {
+  return Object.entries(next).flatMap(([key, to]) => {
+    const from = prev[key] ?? "none";
+    const area = key.slice(0, key.indexOf("|"));
+    const slug = districtForIpmaArea(area)?.slug;
+    if (!slug || severityRank[to] <= severityRank[from]) return [];
+    return [{ slug, area, type: key.slice(area.length + 1), from, to }];
+  });
 }
 
+/** Uma notificação por distrito com avisos novos (nas áreas e a partir do nível escolhidos). */
 export function notificationsFor(
   subscriber: Subscriber,
   changes: Rise[],
   state: CountryState,
 ): PushPayload[] {
   const t = getDictionary(subscriber.locale);
-  return changes
-    .filter((c) => subscriber.districts.includes(c.slug) && rank[c.to] >= rank[subscriber.min])
-    .flatMap((c) => {
-      const district = getDistrict(c.slug);
-      if (!district || c.to === "none") return [];
-      const warnings = (state.warnings.data ?? []).filter(
-        (w) => w.place.district === c.slug && w.severity === c.to,
-      );
-      return [
-        {
-          title: t.push.title(t.districtName(district), t.levelAdjective[c.to]),
-          body: `${t.headline.districtLevel(c.to, warningTypes(warnings, t), t.inPlace(district))} ${t.push.source}`,
-          url: localePath(subscriber.locale, `/${c.slug}/avisos`),
-          tag: `aviso-${c.slug}`,
-        },
-      ];
-    });
+  const enough = (level: Severity) => severityRank[level] >= severityRank[subscriber.min];
+  return subscriber.districts.flatMap((slug) => {
+    const district = getDistrict(slug);
+    const areas = chosenAreas(subscriber, slug);
+    const mine = changes.filter((c) => c.slug === slug && areas.includes(c.area) && enough(c.to));
+    if (!district || mine.length === 0) return [];
+
+    const current = (state.warnings.data ?? []).filter(
+      (w) => areas.includes(w.area) && enough(w.severity),
+    );
+    const changeOf = (w: WarningEvent) => mine.find((c) => c.area === w.area && c.type === w.type);
+    const fresh = current.filter((w) => changeOf(w)?.to === w.severity);
+    // Os que já lá estavam também se dizem: esta notificação substitui a que falava deles.
+    const freshTypes = new Set(fresh.map((w) => w.type));
+    const still = current.filter((w) => !changeOf(w) && !freshTypes.has(w.type));
+    const zones = [...new Set(mine.map((c) => c.area))];
+    const name =
+      zones.length === 1 && district.ipmaAreas.length > 1
+        ? t.areaName(zones[0]!)
+        : t.districtName(district);
+    const lines = [
+      districtHeadline(district, fresh, true, t),
+      ...(still.length > 0 ? [t.push.still(stillText(still, t))] : []),
+      t.push.source,
+    ];
+    return [
+      {
+        title: t.push.title(name, t.levelAdjective[maxSeverity(mine.map((c) => c.to))]),
+        body: lines.join(" "),
+        url: localePath(subscriber.locale, `/${slug}/avisos`),
+        tag: `aviso-${slug}`,
+      },
+    ];
+  });
+}
+
+/** "aviso laranja de precipitação e aviso amarelo de trovoada." */
+function stillText(warnings: WarningEvent[], t: Dictionary): string {
+  const parts = (["red", "orange", "yellow"] as const).flatMap((level) => {
+    const items = warnings.filter((w) => w.severity === level);
+    return items.length > 0 ? [t.caption.level(level, warningTypes(items, t))] : [];
+  });
+  return `${t.join(parts.map((p) => p.charAt(0).toLowerCase() + p.slice(1)))}.`;
 }
 
 /*

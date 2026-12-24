@@ -2,6 +2,7 @@ import { DistrictPicker } from "./district-picker";
 import { HomeLink, LanguageSwitch, MainNav } from "./header-parts";
 import { LiveLogoMark } from "./live-logo";
 import { NearMeButton } from "./near-me";
+import { PlaceSearch } from "./place-search";
 import { ThemeToggle } from "./theme";
 
 /**
@@ -22,7 +23,7 @@ export function SiteHeader() {
           <HomeLink>
             <LiveLogoMark className="h-8 sm:h-9" />
             {/* Abaixo de 360 px só cabe o logótipo; o nome fica para leitores de ecrã. */}
-            <span className="truncate font-display text-lg leading-normal font-semibold tracking-[-0.02em] whitespace-nowrap max-[359px]:sr-only sm:text-xl">
+            <span className="truncate font-display text-lg leading-normal font-semibold tracking-[-0.02em] whitespace-nowrap max-[389px]:text-base max-[359px]:sr-only sm:text-xl">
               Portugal Agora
             </span>
           </HomeLink>
@@ -30,11 +31,12 @@ export function SiteHeader() {
         <div className="min-w-0 [grid-area:nav] min-[90rem]:flex min-[90rem]:justify-center">
           <MainNav />
         </div>
-        <div className="flex shrink-0 items-center justify-end gap-1.5 [grid-area:tools] sm:gap-2">
+        <div className="flex shrink-0 items-center justify-end gap-1.5 [grid-area:tools] max-[389px]:gap-1 sm:gap-2">
           <div className="hidden lg:block">
             <DistrictPicker />
           </div>
           <NearMeButton className="hidden lg:block" />
+          <PlaceSearch />
           <ThemeToggle />
           <LanguageSwitch />
         </div>

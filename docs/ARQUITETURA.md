@@ -69,12 +69,14 @@ app/                      só rotas: páginas finas que montam uma vista, APIs, 
       avisos/ incendios/ sismos/ risco/    páginas do tema no distrito (+ rss/)
       [concelho]/         página de cada concelho
     emergencia/ fontes/ privacidade/ sobre/
+    error.tsx             quando uma página falha (global-error.tsx, se falhar o layout)
   api/
     state/                estado agregado do país
     sources/[id]/         dados normalizados de uma fonte (transparência/depuração)
     weather/ forecast/ clima/ hotspots/    tempo, previsões, clima e satélite, pedidos à parte
     history/              histórico de avisos e incêndios
     push/                 subscrições das notificações
+    client-error/         regista os erros das páginas (sem dados de quem os viu)
     cron/tick/            chamado pelo agendador externo (QStash)
     health/               estado do serviço; health/sources/ dá 200 ou 503 para a monitorização
 lib/page-rules.ts         idioma na raiz (pt) ou em /en e 404 em cache (regras do next.config)
@@ -91,7 +93,7 @@ components/
     live-map/             mapa MapLibre: instância, camadas, vista 3D, enquadramento
     quake-depth/          sismos em 3D por profundidade: câmara, crosta, marcas, etiquetas
   scene/portugal-scene/   cena three.js de Portugal: distritos, incêndios, sismos, câmara por secção
-  layout/                 cabeçalho e menu, seletor, logótipo, rodapé, tema, "perto de mim", offline
+  layout/                 cabeçalho e menu, seletor, pesquisa, logótipo, rodapé, tema, "perto de mim", offline
   status/                 secções, severidade, atribuição de fontes, hora relativa
   push/ motion/ seo/      botão das notificações, transições, JSON-LD
 
@@ -101,13 +103,15 @@ lib/                      lógica sem interface (ver "Camadas")
   state/                  o estado do país e o que se calcula dele:
                           aggregate (agregação), levels (o nível mostrado), markers (pictogramas),
                           warnings (agrupar avisos), topics (linhas de cada tema),
-                          bulletin (títulos e legendas), district, concelho
+                          bulletin (títulos e legendas), timing (em vigor ou previsto),
+                          health (fontes em baixo ou paradas), district, concelho
   map/                    contas do mapa: dados, camadas, cores, seleção, câmara, e as da vista
                           3D dos sismos (quake-depth-*)
   scene/                  contas da cena 3D: planos de câmara por secção, relevo, camadas, temas
   cache/                  armazém das fontes no Redis e verificação do Redis para o /api/health
   cron/                   o que corre a cada tick: fontes em atraso, notificações, histórico
   history/ push/          histórico no Redis; deteção de mudanças e envio das notificações
+  search/ errors/         pesquisa de concelhos e distritos; registo dos erros do browser
   feeds/                  RSS de cada tema
   hooks/                  hooks do browser (estado ao vivo, tempo, previsão do concelho,
                           histórico, WebGL)
@@ -120,7 +124,8 @@ lib/                      lógica sem interface (ver "Camadas")
   utils.ts                cn(): junta classes do Tailwind sem conflitos
 
 data/                     tabelas estáticas: distritos, concelhos (DICO), locais de previsão,
-                          tipos de tempo, formas do mapa (alguns gerados por scripts/data/)
+                          áreas de aviso das ilhas, sedes e altitudes, tipos de tempo,
+                          formas do mapa (alguns gerados por scripts/data/)
 assets/fonts/             letras das imagens de partilha (Barlow Semi Condensed, Atkinson Hyperlegible Next; OFL)
 public/                   sw.js (service worker), geo/ (CAOP 2025, GeoJSON), icons/, fontes/ (logótipos)
 

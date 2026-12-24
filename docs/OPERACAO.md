@@ -10,7 +10,7 @@ Pôr o site em produção na Vercel e as tarefas que o mantêm vivo.
 4. Em _Settings → Domains_, adicionar `portugalagora.pt` e `www.portugalagora.pt` e seguir as instruções de DNS no registo do domínio. Escolher um como principal (o outro redireciona) e usar **esse mesmo endereço** em `NEXT_PUBLIC_SITE_URL`: é o que aparece nos endereços canónicos, no sitemap e no `robots.txt`.
 5. Confirmar em `https://portugalagora.pt/api/health` e `https://portugalagora.pt/api/health/sources`.
 6. Notificações e histórico: gerar as chaves com `npx web-push generate-vapid-keys` e um segredo longo; na Vercel, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `CRON_SECRET` (produção) e um novo deploy; no GitHub, o secret `CRON_SECRET` (o mesmo valor) e a variável `TICK_ENABLED=true`.
-7. As fontes são vigiadas pelo GitHub Actions (ver abaixo). Em alternativa, um monitor externo pode consultar `/api/health/sources`, que responde 503 quando uma fonte está em baixo ou com dados mais antigos do que o seu limite (`lib/state/health.ts`).
+7. Vigiar as fontes: criar um monitor externo sobre `/api/health/sources` (ver [Vigiar as fontes](#vigiar-as-fontes)). O GitHub Actions também o faz, mas só de tantas em tantas horas.
 8. No [Google Search Console](https://search.google.com/search-console), validar o domínio e submeter o `sitemap.xml`.
 
 ## Tarefas agendadas (GitHub Actions)
@@ -27,7 +27,7 @@ Para confirmar depois de mexer nas páginas: `npm run build` e, no `.next/preren
 
 O repositório é público, por isso os workflows agendados não têm custo. Os cron da Vercel no plano Hobby só correm uma vez por dia.
 
-- **Tick** (`lib/cron/tick.ts`, em `/api/cron/tick`): verifica as fontes em atraso, envia as notificações quando o nível de um distrito sobe e junta um ponto ao histórico quando passaram 9 min desde o anterior (com o QStash de 4 em 4 min, um ponto a cada ~12 min; guardam-se 7 dias). Corre de três maneiras:
+- **Tick** (`lib/cron/tick.ts`, em `/api/cron/tick`): verifica as fontes em atraso, envia as notificações quando um tipo de aviso sobe de nível numa área do IPMA e junta um ponto ao histórico quando passaram 9 min desde o anterior (com o QStash de 4 em 4 min, um ponto a cada ~12 min; guardam-se 7 dias). Corre de três maneiras:
   - **Agendador externo, de 4 em 4 min** (o principal): mantém os dados frescos e as notificações a tempo mesmo com o site fechado. Os cron da Vercel no Hobby só correm uma vez por dia, por isso usa-se um serviço de fora, com o cabeçalho `Authorization: Bearer <CRON_SECRET>`:
     - **Upstash QStash** (o que está em uso): produto `portugal-agora-tick` na integração Upstash da Vercel (plano Free, região UE, sem conta nova). O plano grátis anunciado na Vercel é de 500 mensagens/dia, por isso o cron é `*/4 * * * *` (360/dia). Destino `https://portugalagora.pt/api/cron/tick`, cabeçalhos `Upstash-Method: GET`, `Upstash-Retries: 0` (a chamada seguinte vem 4 min depois) e `Upstash-Forward-Authorization: Bearer <CRON_SECRET>` (o QStash envia-o como `Authorization`). As chamadas veem-se em Logs; 401 = segredo diferente do da Vercel;
     - ou **cron-job.org**: um trabalho com o mesmo endereço e o cabeçalho `Authorization`.
@@ -35,5 +35,24 @@ O repositório é público, por isso os workflows agendados não têm custo. Os 
   - **O próprio site**, depois de responder a `/api/state`, quando ninguém correu o tick nos últimos 9 min (o cadeado `tick:lock` é lido no mesmo MGET das fontes, sem comandos extra).
   - **`.github/workflows/tick.yml`** (de 10 em 10 min, com o `CRON_SECRET` e `TICK_ENABLED=true`), só como reforço: os agendamentos do GitHub atrasam ou nem correm.
 - **Quota do Upstash** (500 mil comandos/mês no plano grátis): cada pedido a `/api/state` que passa a CDN é 1 comando (MGET); cada verificação de uma fonte são 2 (cadeado e metadados), mais 1 quando os dados mudam. Com o agendador de 4 em 4 min e o site sempre aberto numa região, são ~10 mil por dia (~300 mil por mês).
-- **Vigiar as fontes** (`.github/workflows/sources.yml`, de 15 em 15 min): se `/api/health/sources` falhar em duas verificações seguidas, abre uma issue com a etiqueta `fonte-em-baixo` (email para o dono do repositório); quando tudo volta ao normal, fecha-a.
+- **Vigiar as fontes** (`.github/workflows/sources.yml`): ver a secção seguinte.
 - **Aquecer a cache** (`.github/workflows/warm-cache.yml`, só à mão): visita as páginas do sitemap e as imagens de partilha. Já quase não é preciso: as páginas não têm dados e as imagens renovam-se sozinhas na CDN ao fim de 15 min.
+
+## Vigiar as fontes
+
+`/api/health/sources` responde 200 quando está tudo bem e 503 quando uma fonte tem um problema. São dois casos diferentes (`lib/state/health.ts`):
+
+- **o site não consegue ler a fonte** (`checkedAt` antigo): a fonte está em baixo ou o tick parou;
+- **a fonte responde, mas parou de atualizar** (`frozen: true`): o ficheiro continua a chegar com 200 ou 304, mas a data dos dados (`dataAt`, do `Last-Modified`) passou o limite `maxDataAgeHours`. O Fogos.pt não envia essa data, por isso só conta o primeiro caso.
+
+Quem avisa:
+
+1. **Um monitor externo, de 5 em 5 min** (recomendado; por criar). Qualquer serviço que verifique um endereço e mande email serve, por exemplo o UptimeRobot, o Better Stack ou o cron-job.org. Configurar:
+   - endereço `https://portugalagora.pt/api/health/sources`, método GET, sem cabeçalhos nem segredos;
+   - avaria = qualquer resposta que não seja 200, em **duas verificações seguidas** (uma fonte pode falhar um minuto);
+   - alerta por email, também quando recupera.
+2. **O GitHub Actions** (`sources.yml`), como reforço: abre uma issue com a etiqueta `fonte-em-baixo` ao fim de duas falhas com 10 min de intervalo, e fecha-a quando tudo volta ao normal. O cron pede de 15 em 15 min, mas o GitHub adia muito os agendamentos: em dezembro de 2026 correu de 4 em 4 a 8 em 8 horas. Sozinho, não chega.
+
+## Erros no browser
+
+Quando uma página falha a desenhar-se (`app/[lang]/error.tsx`, `app/global-error.tsx`), o browser envia a `/api/client-error` a mensagem, o caminho da página (sem a parte da pesquisa) e o `digest` do Next, e mais nada. Veem-se nos logs da Vercel, procurando `[erro no browser]`. O pedido é público: só aceita esses três campos, curtos e vindos do próprio site, e no máximo 20 por minuto em cada instância.

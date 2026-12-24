@@ -7,22 +7,22 @@ import { appendHistory } from "@/lib/history/store";
 import {
   eventNotificationsFor,
   freshEvents,
-  levelsOf,
   notableEvents,
   notificationsFor,
   rises,
+  warningLevelsOf,
+  type WarningLevels,
 } from "@/lib/push/changes";
 import { sendAll } from "@/lib/push/send";
 import { allSubscriptions } from "@/lib/push/subscriptions";
 import { getObservationsAndStations, getSea } from "@/lib/sources/registry";
-import type { Severity } from "@/lib/sources/types";
 import type { CountryState } from "@/lib/state/aggregate";
 import { getState } from "@/lib/state/get-state";
 
 /*
- * O tick: verifica as fontes em atraso, envia as notificações se o nível de
- * algum distrito subiu (e de incêndios importantes e sismos sentidos novos) e, quando passaram 9 min desde o anterior, junta um ponto ao
- * histórico. Corre de três maneiras:
+ * O tick: verifica as fontes em atraso, envia as notificações dos avisos novos
+ * ou que subiram de nível (e de incêndios importantes e sismos sentidos novos)
+ * e, quando passaram 9 min desde o anterior, junta um ponto ao histórico. Corre de três maneiras:
  * - por um agendador externo de 4 em 4 min (Upstash QStash ou cron-job.org,
  *   ver docs/OPERACAO.md), em /api/cron/tick com o segredo: mantém os dados
  *   frescos e as notificações a tempo mesmo com o site fechado;
@@ -31,7 +31,8 @@ import { getState } from "@/lib/state/get-state";
  *   o tick nos últimos 9 min.
  */
 
-const LEVELS_KEY = "push:levels";
+/** O nível de cada tipo de aviso em cada área, na última vez. */
+const WARNINGS_KEY = "push:warnings";
 /** Incêndios e sismos já notificados (ids, os mais recentes primeiro). */
 const SEEN_EVENTS_KEY = "push:events";
 /** Cadeado do histórico (e sinal, lido em /api/state, de que o tick está a correr). */
@@ -59,7 +60,7 @@ export interface TickResult {
 }
 
 /*
- * Entrega "no máximo uma vez": os níveis e os eventos vistos gravam-se antes
+ * Entrega "no máximo uma vez": os avisos e os eventos vistos gravam-se antes
  * de enviar. Se a função morrer a meio, as que faltam perdem-se (e contam
  * como `skipped` quando o prazo acaba), mas ninguém recebe a mesma
  * notificação duas vezes. Para um alerta, repetir é pior do que falhar um
@@ -72,16 +73,17 @@ async function notify(state: CountryState, deadline: number): Promise<TickResult
   const token = await acquire(PUSH_LOCK_KEY, PUSH_LOCK_SECONDS);
   if (!token) return none;
   try {
-    // Avisos que sobem e incêndios/sismos novos, lidos num só comando.
-    const [prevLevels, seen] = await redis.mget<[Record<string, Severity> | null, string[] | null]>(
-      LEVELS_KEY,
+    // Avisos novos ou que sobem e incêndios/sismos novos, lidos num só comando.
+    const [prev, seen] = await redis.mget<[WarningLevels | null, string[] | null]>(
+      WARNINGS_KEY,
       SEEN_EVENTS_KEY,
     );
-    const next = levelsOf(state);
+    const next = warningLevelsOf(state);
     let changes: ReturnType<typeof rises> = [];
-    if (next && JSON.stringify(prevLevels) !== JSON.stringify(next)) {
-      await redis.set(LEVELS_KEY, next);
-      changes = prevLevels ? rises(prevLevels, next) : [];
+    if (next && JSON.stringify(prev) !== JSON.stringify(next)) {
+      await redis.set(WARNINGS_KEY, next);
+      // Sem registo anterior (a primeira vez), nada é novo: não se notifica o que já lá estava.
+      changes = prev ? rises(prev, next) : [];
     }
     // Sem dados dos incêndios ou dos sismos, não se mexe no registo (voltariam a ser "novos").
     const eventsKnown = state.fires.data !== null && state.earthquakes.data !== null;

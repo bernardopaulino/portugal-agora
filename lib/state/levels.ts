@@ -1,4 +1,4 @@
-import type { Severity } from "@/lib/sources/types";
+import { maxSeverity, type Severity } from "@/lib/sources/types";
 
 import type { CountryState } from "./aggregate";
 
@@ -19,6 +19,14 @@ export function countryLevel(state: CountryState | null): MapLevel {
 export function districtShownLevel(state: CountryState | null, slug: string): MapLevel {
   if (!state?.levelKnown) return "unknown";
   return state.districts[slug]?.level ?? "none";
+}
+
+/** O nível de algumas áreas de aviso do IPMA (um concelho das ilhas, por exemplo). */
+export function areasShownLevel(state: CountryState | null, areas: readonly string[]): MapLevel {
+  if (!state?.levelKnown) return "unknown";
+  return maxSeverity(
+    (state.warnings.data ?? []).filter((w) => areas.includes(w.area)).map((w) => w.severity),
+  );
 }
 
 /** O nível de cada distrito, para os mapas. */
