@@ -4,6 +4,7 @@ import { features } from "@/lib/config/env";
 import { getDistrict } from "@/data/districts";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { localePath } from "@/lib/i18n/locales";
+import { chosenAreas } from "@/lib/push/choice";
 import { sendAll } from "@/lib/push/send";
 import { claimTestSlot, getSubscription } from "@/lib/push/subscriptions";
 
@@ -38,7 +39,9 @@ export async function POST(request: Request) {
       subscription,
       payload: {
         title: t.push.testTitle,
-        body: t.push.testBody(district ? t.inPlace(district) : ""),
+        body: t.push.testBody(
+          district ? t.inZone(district, chosenAreas(subscription, district.slug)) : "",
+        ),
         url: localePath(subscription.locale, district ? `/${district.slug}/avisos` : "/avisos"),
         tag: "teste",
       },

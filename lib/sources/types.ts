@@ -121,6 +121,8 @@ export interface SourceResult<T> {
   data: T | null;
   /** Hora a que os dados mostrados foram obtidos. */
   fetchedAt?: string;
+  /** De quando é o ficheiro da fonte (Last-Modified), se ela o disser: ver lib/state/health.ts. */
+  dataAt?: string;
   /** Mensagem legível para o utilizador quando status ≠ ok. */
   message?: string;
 }

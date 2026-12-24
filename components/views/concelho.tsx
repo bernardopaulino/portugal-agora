@@ -27,6 +27,7 @@ import { WarningGroups } from "@/components/cards/warning-groups";
 import { ConcelhoMap } from "@/components/concelho/map";
 import { ConcelhoSummary } from "@/components/concelho/summary";
 import { NearMeCheck } from "@/components/layout/near-me-check";
+import { PushSection } from "@/components/push/push-toggle";
 import { EmptyState, Section } from "@/components/status/section";
 
 /*
@@ -48,7 +49,8 @@ export function ConcelhoView({ concelho, district }: { concelho: Concelho; distr
   const weather = useWeather();
   const { own: ownData, place: ownPlace, days } = useConcelhoForecast(concelho, district);
   const name = t.concelhoName(concelho.dico, concelho.name);
-  const inZone = t.inZone(district, warningAreasOf(concelho));
+  const warningAreas = warningAreasOf(concelho);
+  const inZone = t.inZone(district, warningAreas);
 
   const head = (
     <PageHead
@@ -171,6 +173,7 @@ export function ConcelhoView({ concelho, district }: { concelho: Concelho; distr
             )}
           </Section>
         </div>
+        <PushSection district={district} zone={warningAreas} />
         {showFires || showQuakes ? (
           <div className={row}>
             {showFires ? (

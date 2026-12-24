@@ -1,96 +1,43 @@
 "use client";
 
 import { Bell, BellOff, BellRing } from "lucide-react";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 
-import type { District } from "@/data/districts";
+import { ipmaAreaShortName, type District } from "@/data/districts";
 import { useStoredValue, writeStorage } from "@/lib/hooks/external";
 import { useI18n } from "@/lib/i18n/client";
+import { chosenAreas, withAreas, type PushChoice } from "@/lib/push/choice";
 
 import { Chip, ChipGroup } from "@/components/status/chip";
 import { Section } from "@/components/status/section";
+import {
+  currentSubscription,
+  parseChoice,
+  PUBLIC_KEY,
+  STORAGE_KEY,
+  THRESHOLDS,
+  usePushSupport,
+} from "./browser";
 
 /*
  * Notificações de avisos de um distrito (web push). Uma subscrição por
- * browser, com a lista de distritos e o limiar; a escolha fica também no
+ * browser, com a lista de distritos e o limiar; nas ilhas, também com as
+ * zonas do IPMA (ver lib/push/choice.ts), que se escolhem na página da região
+ * ou vêm do concelho na página dele. A escolha fica também no
  * localStorage para a página saber o estado sem perguntar ao servidor.
  * Sem chave VAPID no build, ou num browser sem push, não aparece o botão.
  */
 
-const PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-const STORAGE_KEY = "pa:push";
-const THRESHOLDS = ["yellow", "orange", "red"] as const;
-type Threshold = (typeof THRESHOLDS)[number];
-interface Choice {
-  districts: string[];
-  min: Threshold;
-  /** Também incêndios importantes e sismos sentidos. */
-  fires?: boolean;
-  quakes?: boolean;
+interface PushProps {
+  district: District;
+  /** Na página de um concelho: as áreas de aviso dele. Sem isto, escolhem-se as do distrito. */
+  zone?: string[];
 }
 
-const noop = () => () => {};
-type Support = "yes" | "no" | "denied";
-function useSupport(): Support | null {
-  return useSyncExternalStore(
-    noop,
-    (): Support => {
-      if (
-        !("serviceWorker" in navigator) ||
-        !("PushManager" in window) ||
-        !("Notification" in window)
-      )
-        return "no";
-      return Notification.permission === "denied" ? "denied" : "yes";
-    },
-    () => null,
-  );
-}
-
-function parse(value: string | null): Choice | null {
-  try {
-    const c = value ? (JSON.parse(value) as Choice) : null;
-    return c && Array.isArray(c.districts) && THRESHOLDS.includes(c.min) ? c : null;
-  } catch {
-    return null;
-  }
-}
-
-function keyBytes(base64: string): Uint8Array<ArrayBuffer> {
-  const padded = (base64 + "=".repeat((4 - (base64.length % 4)) % 4))
-    .replace(/-/g, "+")
-    .replace(/_/g, "/");
-  const raw = atob(padded);
-  const bytes = new Uint8Array(new ArrayBuffer(raw.length));
-  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-  return bytes;
-}
-
-/** Nem o service worker nem o serviço de push podem deixar o botão preso em "A tratar…". */
-function withTimeout<T>(promise: Promise<T>, ms = 15_000): Promise<T> {
-  return Promise.race([
-    promise,
-    new Promise<never>((_, reject) => setTimeout(() => reject(new Error("Tempo esgotado")), ms)),
-  ]);
-}
-
-async function currentSubscription(create: boolean): Promise<PushSubscription | null> {
-  // Sem service worker registado (ex.: em desenvolvimento), "ready" nunca resolve.
-  const registration = await withTimeout(navigator.serviceWorker.ready);
-  const existing = await registration.pushManager.getSubscription();
-  if (existing || !create || !PUBLIC_KEY) return existing;
-  return withTimeout(
-    registration.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: keyBytes(PUBLIC_KEY),
-    }),
-  );
-}
-
-export function PushToggle({ district }: { district: District }) {
+export function PushToggle({ district, zone }: PushProps) {
   const { t, locale } = useI18n();
-  const support = useSupport();
-  const choice = parse(useStoredValue(STORAGE_KEY));
+  const support = usePushSupport();
+  const choice = parseChoice(useStoredValue(STORAGE_KEY));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [denied, setDenied] = useState(false);
@@ -113,15 +60,23 @@ export function PushToggle({ district }: { district: District }) {
       setTestResult("testFailed");
     }
   };
-  const on = choice?.districts.includes(district.slug) ?? false;
-  const min: Threshold = choice?.min ?? "yellow";
-  const fires = choice?.fires ?? false;
-  const quakes = choice?.quakes ?? false;
-  const inPlace = t.inPlace(district);
+  const current: PushChoice = {
+    districts: choice?.districts ?? [],
+    ...(choice?.areas ? { areas: choice.areas } : {}),
+    min: choice?.min ?? "yellow",
+    fires: choice?.fires ?? false,
+    quakes: choice?.quakes ?? false,
+  };
+  // As áreas com avisos ligados neste distrito. Antes de ligar, as que se vão ligar.
+  const chosen = chosenAreas(current, district.slug);
+  const [picked, setPicked] = useState<string[]>(district.ipmaAreas);
+  const on = zone ? zone.every((a) => chosen.includes(a)) : chosen.length > 0;
+  const target = zone ?? (on ? chosen : picked);
+  const place = t.inZone(district, target);
 
   if (!PUBLIC_KEY || support === null) return null;
 
-  const save = async (next: Choice) => {
+  const save = async (next: PushChoice) => {
     setBusy(true);
     setError(false);
     try {
@@ -156,27 +111,59 @@ export function PushToggle({ district }: { district: District }) {
     }
   };
 
-  const others = (choice?.districts ?? []).filter((s) => s !== district.slug);
-  // Mudar uma opção: com as notificações ligadas, guarda-se já; senão, fica para quando ligar.
-  const change = (patch: Partial<Choice>) => {
-    const next: Choice = { districts: others, min, fires, quakes, ...patch };
-    if (!on) writeStorage(STORAGE_KEY, JSON.stringify(next));
-    else void save({ ...next, districts: [...others, district.slug] });
+  // Mudar uma opção: com alguma notificação ligada, guarda-se já; senão, fica para quando ligar.
+  const change = (patch: Partial<PushChoice>) => {
+    const next = { ...current, ...patch };
+    if (next.districts.length === 0) writeStorage(STORAGE_KEY, JSON.stringify(next));
+    else void save(next);
+  };
+  const toggle = () =>
+    void save(
+      withAreas(
+        current,
+        district.slug,
+        on ? chosen.filter((a) => zone && !zone.includes(a)) : [...chosen, ...target],
+      ),
+    );
+  // Tirar a última zona com as notificações ligadas é desligá-las.
+  const toggleZone = (area: string) => {
+    const next = target.includes(area) ? target.filter((a) => a !== area) : [...target, area];
+    if (on) void save(withAreas(current, district.slug, next));
+    else setPicked(next);
   };
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-base text-ink-2">{on ? t.push.on(inPlace) : t.push.intro(inPlace)}</p>
+      <p className="text-base text-ink-2">{on ? t.push.on(place) : t.push.intro(place)}</p>
       {support === "no" ? (
         <p className="text-base">{t.push.unsupported}</p>
       ) : support === "denied" || denied ? (
         <p className="text-base">{t.push.denied}</p>
       ) : (
         <>
+          {!zone && district.ipmaAreas.length > 1 ? (
+            <div
+              role="group"
+              aria-label={t.push.zones}
+              className="flex flex-wrap items-center gap-2"
+            >
+              <span className="mr-1 text-base text-ink-2">{t.push.zones}</span>
+              {district.ipmaAreas.map((area) => (
+                <Chip
+                  key={area}
+                  pressed={target.includes(area)}
+                  disabled={busy}
+                  onClick={() => toggleZone(area)}
+                >
+                  {ipmaAreaShortName(t.areaName(area))}
+                </Chip>
+              ))}
+            </div>
+          ) : null}
           <ChipGroup
             label={t.push.threshold}
             showLabel
-            value={min}
+            value={current.min}
             onChange={(level) => change({ min: level })}
             options={THRESHOLDS.map((level) => ({ value: level, label: t.levels[level] }))}
             disabled={busy}
@@ -187,26 +174,27 @@ export function PushToggle({ district }: { district: District }) {
             className="flex flex-wrap items-center gap-2"
           >
             <span className="mr-1 text-base text-ink-2">{t.push.extras}</span>
-            <Chip pressed={fires} disabled={busy} onClick={() => change({ fires: !fires })}>
+            <Chip
+              pressed={current.fires === true}
+              disabled={busy}
+              onClick={() => change({ fires: !current.fires })}
+            >
               {t.push.extraFires}
             </Chip>
-            <Chip pressed={quakes} disabled={busy} onClick={() => change({ quakes: !quakes })}>
+            <Chip
+              pressed={current.quakes === true}
+              disabled={busy}
+              onClick={() => change({ quakes: !current.quakes })}
+            >
               {t.push.extraQuakes}
             </Chip>
           </div>
           <p className="text-sm text-ink-2">{t.push.extrasNote}</p>
           <button
             type="button"
-            disabled={busy}
+            disabled={busy || target.length === 0}
             aria-pressed={on}
-            onClick={() =>
-              void save({
-                districts: on ? others : [...others, district.slug],
-                min,
-                fires,
-                quakes,
-              })
-            }
+            onClick={toggle}
             className="inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-ink px-5 font-display text-base font-semibold text-bg disabled:opacity-60"
           >
             {on ? (
@@ -244,13 +232,13 @@ export function PushToggle({ district }: { district: District }) {
   );
 }
 
-/** A secção "Notificações" da página de avisos de um distrito (nada sem chave VAPID). */
-export function PushSection({ district }: { district: District }) {
+/** A secção "Notificações" da página de avisos de um distrito e da de um concelho (nada sem chave VAPID). */
+export function PushSection({ district, zone }: PushProps) {
   const { t } = useI18n();
   if (!PUBLIC_KEY) return null;
   return (
     <Section id="notificacoes" title={t.push.heading} size="md">
-      <PushToggle district={district} />
+      <PushToggle district={district} zone={zone} />
     </Section>
   );
 }

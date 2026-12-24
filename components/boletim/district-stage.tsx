@@ -26,6 +26,7 @@ import { ForecastStrip } from "./forecast-strip";
 import { ConcelhoLinks } from "./concelho-links";
 import { NowAndSea } from "./now-and-sea";
 import { MapLegend, TopicList } from "./parts";
+import { WarningTiming } from "./warning-timing";
 
 const PortugalScene = dynamic(() => import("@/components/scene/portugal-scene"), { ssr: false });
 
@@ -151,6 +152,14 @@ export function DistrictStage({
               ? districtHeadline(district, live.warnings.data ?? [], live.levelKnown, t)
               : t.districtName(district)}
           </h1>
+          {live?.levelKnown && reference ? (
+            <WarningTiming
+              warnings={(live.warnings.data ?? []).filter(
+                (w) => w.place.district === district.slug,
+              )}
+              reference={reference}
+            />
+          ) : null}
           <BulletinStamp iso={live?.generatedAt} />
           {live ? (
             <TopicList

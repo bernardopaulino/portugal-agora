@@ -51,6 +51,15 @@ describe("subscriptionSchema", () => {
     expect(subscriptionSchema.safeParse(input).success).toBe(true);
   });
 
+  it("aceita zonas das ilhas, e só essas", () => {
+    const input = subscription("https://fcm.googleapis.com/fcm/send/abc");
+    const parse = (areas: string[]) =>
+      subscriptionSchema.safeParse({ ...input, districts: ["acores"], areas }).success;
+    expect(parse(["AOC", "ACE"])).toBe(true);
+    expect(parse(["LSB"])).toBe(false);
+    expect(parse(["<script>"])).toBe(false);
+  });
+
   it("recusa um endpoint https qualquer", () => {
     expect(subscriptionSchema.safeParse(subscription("https://exemplo.pt/1")).success).toBe(false);
   });

@@ -30,6 +30,27 @@ export const extraMaxAgeMinutes = {
 
 export type ExtraSources = Partial<Record<keyof typeof extraMaxAgeMinutes, SourceResult<unknown>>>;
 
+/**
+ * Uma fonte pode responder sempre e servir um ficheiro parado há dias: para o
+ * site está "confirmada há 1 min", mas os dados são velhos. Por isso vê-se
+ * também de quando são os próprios dados: a hora que vem neles (observações e
+ * qualidade do ar) ou a do ficheiro (Last-Modified do IPMA). O Fogos.pt não
+ * diz nenhuma das duas, por isso não se verifica.
+ *
+ * Limites em horas, com folga para um ou dois atrasos: o IPMA refaz os avisos,
+ * os sismos e as observações de hora a hora (mais ou menos), e o risco de
+ * incêndio, o UV e o mar uma ou mais vezes por dia.
+ */
+export const maxDataAgeHours: Partial<Record<Key | keyof typeof extraMaxAgeMinutes, number>> = {
+  warnings: 6,
+  earthquakes: 6,
+  fireRisk: 36,
+  uv: 36,
+  airQuality: 4,
+  observations: 4,
+  sea: 36,
+};
+
 export interface SourceHealth {
   id: string;
   /** "ok"; "stale": a mostrar dados antigos; "down": sem dados ou desligada. */
@@ -38,16 +59,42 @@ export interface SourceHealth {
   fetchedAt?: string;
   ageMinutes?: number;
   maxAgeMinutes: number;
+  /** De quando são os próprios dados, quando a fonte o diz. */
+  dataAt?: string;
+  /** A fonte responde, mas os dados pararam (dataAt para lá do limite). */
+  frozen?: boolean;
 }
 
-function check(result: SourceResult<unknown>, max: number, now: Date): SourceHealth {
+/** A hora mais recente que os próprios dados trazem (observações e qualidade do ar). */
+function newestReading(data: unknown): string | undefined {
+  if (typeof data !== "object" || data === null) return undefined;
+  const times = Object.values(data).flatMap((item: { time?: unknown; observedAt?: unknown }) => {
+    const time = item?.observedAt ?? item?.time;
+    return typeof time === "string" && Number.isFinite(Date.parse(time)) ? [time] : [];
+  });
+  return times.sort().at(-1);
+}
+
+function check(
+  key: keyof typeof maxDataAgeHours,
+  result: SourceResult<unknown>,
+  max: number,
+  now: Date,
+): SourceHealth {
   const ageMinutes = result.fetchedAt
     ? Math.round((now.getTime() - Date.parse(result.fetchedAt)) / 60_000)
     : undefined;
+  const dataAt =
+    key === "observations" || key === "airQuality" ? newestReading(result.data) : result.dataAt;
+  const maxHours = maxDataAgeHours[key];
+  const frozen =
+    dataAt !== undefined &&
+    maxHours !== undefined &&
+    now.getTime() - Date.parse(dataAt) > maxHours * 3_600_000;
   const health =
     result.status === "unavailable" || result.status === "disabled" || !result.data
       ? "down"
-      : result.status === "stale" || ageMinutes === undefined || ageMinutes > max
+      : result.status === "stale" || ageMinutes === undefined || ageMinutes > max || frozen
         ? "stale"
         : "ok";
   return {
@@ -57,6 +104,8 @@ function check(result: SourceResult<unknown>, max: number, now: Date): SourceHea
     fetchedAt: result.fetchedAt,
     ageMinutes,
     maxAgeMinutes: max,
+    ...(dataAt ? { dataAt } : {}),
+    ...(frozen ? { frozen } : {}),
   };
 }
 
@@ -64,10 +113,10 @@ function check(result: SourceResult<unknown>, max: number, now: Date): SourceHea
 export function sourcesHealth(state: CountryState, now: Date, extra: ExtraSources = {}) {
   const sources = [
     ...(Object.keys(maxAgeMinutes) as Key[]).map((key) =>
-      check(state[key], maxAgeMinutes[key], now),
+      check(key, state[key], maxAgeMinutes[key], now),
     ),
     ...(Object.keys(extraMaxAgeMinutes) as (keyof typeof extraMaxAgeMinutes)[]).flatMap((key) =>
-      extra[key] ? [check(extra[key], extraMaxAgeMinutes[key], now)] : [],
+      extra[key] ? [check(key, extra[key], extraMaxAgeMinutes[key], now)] : [],
     ),
   ];
   return { ok: sources.every((s) => s.health === "ok"), sources };

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { districtForIpmaArea } from "@/data/districts";
 import {
   HISTORY_ORDER,
   levelAt,
@@ -11,11 +12,12 @@ import {
 import {
   eventNotificationsFor,
   freshEvents,
-  levelsOf,
   notableEvents,
   notificationsFor,
   rises,
+  warningLevelsOf,
 } from "@/lib/push/changes";
+import { chosenAreas, withAreas, type PushChoice } from "@/lib/push/choice";
 import { aggregate } from "@/lib/state/aggregate";
 import type { EarthquakeEvent, FireEvent, SourceResult, WarningEvent } from "@/lib/sources/types";
 
@@ -108,32 +110,69 @@ describe("histórico", () => {
 });
 
 describe("notificações", () => {
-  const before = levelsOf(state([warning("lisboa", "yellow")]))!;
-  const after = levelsOf(
-    state([warning("lisboa", "orange"), warning("porto", "yellow", "Chuva")]),
-  )!;
+  /** Avisos nas áreas verdadeiras do IPMA (o tick compara por área e tipo). */
+  const at = (
+    area: string,
+    severity: WarningEvent["severity"],
+    type = "Vento",
+    slug = districtForIpmaArea(area)!.slug,
+  ) => ({ ...warning(slug, severity, type), id: `${area}-${type}-${severity}`, area });
+  const changed = (before: WarningEvent[], after: WarningEvent[]) =>
+    rises(warningLevelsOf(state(before))!, warningLevelsOf(state(after))!);
+  const everyone = { min: "yellow" as const, locale: "pt" as const };
 
-  it("só as subidas contam", () => {
-    expect(rises(before, after)).toEqual([
-      { slug: "lisboa", from: "yellow", to: "orange" },
-      { slug: "porto", from: "none", to: "yellow" },
+  it("contam os avisos novos e os que sobem; as descidas e os que acabam não", () => {
+    const before = [at("LSB", "yellow")];
+    const after = [at("LSB", "orange"), at("PTO", "yellow", "Precipitação")];
+    expect(changed(before, after)).toEqual([
+      { slug: "lisboa", area: "LSB", type: "Vento", from: "yellow", to: "orange" },
+      { slug: "porto", area: "PTO", type: "Precipitação", from: "none", to: "yellow" },
     ]);
-    expect(rises(after, before)).toEqual([]);
+    expect(changed(after, before)).toEqual([]);
+    expect(changed(after, after)).toEqual([]);
+  });
+
+  it("um laranja de vento novo conta mesmo com um laranja de chuva em vigor", () => {
+    const rain = at("LSB", "orange", "Precipitação");
+    const after = [rain, at("LSB", "orange")];
+    const changes = changed([rain], after);
+    expect(changes.map((c) => c.type)).toEqual(["Vento"]);
+    // A notificação substitui a anterior, por isso diz também o que continua.
+    expect(notificationsFor({ ...everyone, districts: ["lisboa"] }, changes, state(after))).toEqual(
+      [
+        {
+          title: "Lisboa: aviso laranja",
+          body: "Aviso laranja de vento em Lisboa. Continua: aviso laranja de precipitação. Fonte: IPMA.",
+          url: "/lisboa/avisos",
+          tag: "aviso-lisboa",
+        },
+      ],
+    );
+  });
+
+  it("vários avisos novos no mesmo distrito são uma só notificação", () => {
+    const after = [at("LSB", "orange"), at("LSB", "yellow", "Trovoada"), at("LSB", "yellow")];
+    const sent = notificationsFor(
+      { ...everyone, districts: ["lisboa"] },
+      changed([], after),
+      state(after),
+    );
+    expect(sent.map((p) => p.body)).toEqual([
+      "Aviso laranja de vento em Lisboa. Aviso amarelo de trovoada. Fonte: IPMA.",
+    ]);
   });
 
   it("sem avisos do IPMA não se compara nada", () => {
-    expect(levelsOf(state([], [], false))).toBeNull();
+    expect(warningLevelsOf(state([], [], false))).toBeNull();
   });
 
   it("respeita os distritos e o limiar de cada pessoa", () => {
-    const s = state([warning("lisboa", "orange"), warning("porto", "yellow", "Chuva")]);
-    const changes = rises(before, after);
-    const lisboaOrange = notificationsFor(
-      { districts: ["lisboa"], min: "orange", locale: "pt" },
-      changes,
-      s,
-    );
-    expect(lisboaOrange).toEqual([
+    const after = [at("LSB", "orange"), at("PTO", "yellow", "Precipitação")];
+    const s = state(after);
+    const changes = changed([at("LSB", "yellow")], after);
+    expect(
+      notificationsFor({ districts: ["lisboa"], min: "orange", locale: "pt" }, changes, s),
+    ).toEqual([
       {
         title: "Lisboa: aviso laranja",
         body: "Aviso laranja de vento em Lisboa. Fonte: IPMA.",
@@ -146,6 +185,56 @@ describe("notificações", () => {
     ).toEqual([]);
     const en = notificationsFor({ districts: ["porto"], min: "yellow", locale: "en" }, changes, s);
     expect(en[0]).toMatchObject({ title: "Porto: yellow warning", url: "/en/porto/avisos" });
+  });
+
+  it("nas ilhas, só as zonas escolhidas; quem não escolheu nenhuma recebe todas", () => {
+    const after = [at("AOR", "yellow")];
+    const changes = changed([], after);
+    const send = (areas?: string[]) =>
+      notificationsFor({ ...everyone, districts: ["acores"], areas }, changes, state(after));
+    expect(send(["AOC"])).toEqual([]);
+    expect(send(["AOR"])[0]).toMatchObject({
+      title: "Açores, Grupo Oriental: aviso amarelo",
+      body: "Aviso amarelo de vento no Grupo Oriental dos Açores. Fonte: IPMA.",
+      tag: "aviso-acores",
+    });
+    expect(send()).toHaveLength(1);
+    // As zonas escolhidas na Madeira não tiram nada aos Açores.
+    expect(send(["MPS"])).toHaveLength(1);
+  });
+});
+
+describe("escolha das notificações", () => {
+  const base: PushChoice = { districts: ["lisboa"], min: "orange", fires: true };
+
+  it("ligar e desligar um distrito do continente", () => {
+    const on = withAreas(base, "porto", ["PTO"]);
+    expect(on).toEqual({ districts: ["lisboa", "porto"], min: "orange", fires: true });
+    expect(chosenAreas(on, "porto")).toEqual(["PTO"]);
+    expect(withAreas(on, "porto", [])).toEqual(base);
+  });
+
+  it("nas ilhas guarda as zonas; todas é o mesmo que nenhuma indicada", () => {
+    const some = withAreas(base, "acores", ["ACE"]);
+    expect(some).toMatchObject({ districts: ["lisboa", "acores"], areas: ["ACE"] });
+    expect(chosenAreas(some, "acores")).toEqual(["ACE"]);
+    const all = withAreas(some, "acores", ["AOC", "ACE", "AOR"]);
+    expect(all.areas).toBeUndefined();
+    expect(chosenAreas(all, "acores")).toEqual(["AOC", "ACE", "AOR"]);
+  });
+
+  it("mudar uma região não mexe nas zonas da outra, e tirar a última desliga", () => {
+    const both = withAreas(withAreas(base, "acores", ["AOC"]), "madeira", ["MPS"]);
+    expect(both.areas).toEqual(["AOC", "MPS"]);
+    expect(withAreas(both, "acores", [])).toMatchObject({
+      districts: ["lisboa", "madeira"],
+      areas: ["MPS"],
+    });
+  });
+
+  it("sem escolha, ou num distrito por escolher, nada", () => {
+    expect(chosenAreas(null, "acores")).toEqual([]);
+    expect(chosenAreas(base, "acores")).toEqual([]);
   });
 });
 
