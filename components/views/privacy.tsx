@@ -12,7 +12,7 @@ function Portuguese() {
   return (
     <ProsePage
       title="Privacidade"
-      intro="Não recolhemos dados pessoais. A única coisa guardada no servidor, e só se a pedir, é o endereço técnico das notificações."
+      intro="Não recolhemos dados pessoais. No servidor só ficam o endereço técnico das notificações, se as pedir, e o registo dos erros do site, sem nada sobre quem os viu."
     >
       <ul>
         <li>Não há contas, formulários, publicidade nem cookies.</li>
@@ -30,12 +30,21 @@ function Portuguese() {
         <li>
           As notificações de avisos são opcionais. Se as ativar, o seu navegador cria um endereço
           técnico de notificação (do serviço de push do Google, da Mozilla ou da Apple, consoante o
-          navegador) e guardamos esse endereço, os distritos e o nível que escolheu, e se quer
-          também incêndios importantes e sismos sentidos, só para lhe enviar essas notificações. Não
-          fica associado a nome, email nem localização. A mesma escolha fica também no seu
-          navegador, para a página saber se as notificações estão ativas. Ao desativar as
-          notificações, apagamos esse registo; o mesmo acontece quando o serviço de push nos diz que
-          o endereço deixou de existir.
+          navegador) e guardamos esse endereço, os distritos (ou, nas ilhas, os grupos e zonas) e o
+          nível que escolheu, e se quer também incêndios importantes e sismos sentidos, só para lhe
+          enviar essas notificações. Não fica associado a nome, email nem localização. A mesma
+          escolha fica também no seu navegador, para a página saber se as notificações estão ativas.
+          Ao desativar as notificações, apagamos esse registo; o mesmo acontece quando o serviço de
+          push nos diz que o endereço deixou de existir.
+        </li>
+        <li>
+          O que escreve na pesquisa de concelhos fica no seu dispositivo: não é enviado para lado
+          nenhum.
+        </li>
+        <li>
+          Se uma página falhar, o seu navegador envia-nos a mensagem do erro e o endereço da página
+          onde aconteceu, para o podermos corrigir. Não juntamos nada sobre si nem sobre o seu
+          dispositivo.
         </li>
         <li>
           Os mapas são carregados do OpenFreeMap e, na vista 3D dos incêndios, o relevo vem da
@@ -64,7 +73,7 @@ function English() {
   return (
     <ProsePage
       title="Privacy"
-      intro="We do not collect personal data. The only thing stored on the server, and only if you ask for it, is the technical address for notifications."
+      intro="We do not collect personal data. The server only keeps the technical address for notifications, if you ask for them, and a log of the site's errors, with nothing about who saw them."
     >
       <ul>
         <li>There are no accounts, forms, ads or cookies.</li>
@@ -79,12 +88,19 @@ function English() {
         <li>
           Warning notifications are optional. If you turn them on, your browser creates a technical
           notification address (from Google&apos;s, Mozilla&apos;s or Apple&apos;s push service,
-          depending on the browser) and we store that address, the districts and the level you
-          chose, and whether you also want major wildfires and felt earthquakes, only to send you
-          those notifications. It is not linked to a name, email or location. The same choice is
-          also kept in your browser, so the page knows whether notifications are on. Turning
-          notifications off deletes that record; so does the push service telling us the address no
-          longer exists.
+          depending on the browser) and we store that address, the districts (or, on the islands,
+          the groups and zones) and the level you chose, and whether you also want major wildfires
+          and felt earthquakes, only to send you those notifications. It is not linked to a name,
+          email or location. The same choice is also kept in your browser, so the page knows whether
+          notifications are on. Turning notifications off deletes that record; so does the push
+          service telling us the address no longer exists.
+        </li>
+        <li>
+          What you type in the municipality search stays on your device: it is not sent anywhere.
+        </li>
+        <li>
+          If a page fails, your browser sends us the error message and the address of the page where
+          it happened, so we can fix it. We add nothing about you or your device.
         </li>
         <li>
           Maps are loaded from OpenFreeMap and, in the 3D wildfire view, the terrain comes from

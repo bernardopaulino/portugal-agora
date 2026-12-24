@@ -1,8 +1,9 @@
 name: Vigiar as fontes
 
-# De 15 em 15 minutos verifica /api/health/sources. Uma avaria abre uma
-# issue (email para o dono do repositório); a recuperação fecha-a. Ver
-# scripts/ci/check-sources.mjs.
+# Verifica /api/health/sources. Uma avaria abre uma issue (email para o dono
+# do repositório); a recuperação fecha-a. Ver scripts/ci/check-sources.mjs.
+# Pede-se de 15 em 15 min, mas o GitHub adia: na prática corre a cada 4 a 8
+# horas. É só o reforço de um monitor externo (docs/OPERACAO.md).
 on:
   schedule:
     - cron: "*/15 * * * *"
