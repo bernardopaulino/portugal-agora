@@ -8,6 +8,7 @@
  * - Logótipos e ícones (/fontes/, /icons/): a cópia guardada logo, e atualiza-se
  *   por trás para a próxima vez.
  * - Páginas e /api/state: rede primeiro; sem rede, a última versão guardada.
+ *   A página de emergência fica guardada logo na instalação.
  * - Notificações de avisos (push), no fim do ficheiro.
  * Os mosaicos do mapa (outro domínio) não são guardados.
  *
@@ -17,12 +18,40 @@ const VERSION = "pa-v2";
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGES_CACHE = `${VERSION}-pages`;
 const PRECACHE = ["/", "/geo/distritos.json", "/fontes"];
+/*
+ * Os contactos e o que fazer em cada perigo: é a página que mais falta faz
+ * quando a rede cai, por isso fica guardada à primeira visita ao site, mesmo
+ * sem ninguém a ter aberto. Com os seus ficheiros (estilos, letras e código),
+ * senão abria por formatar.
+ */
+const EMERGENCY_PAGES = ["/emergencia", "/en/emergencia"];
+
+async function precacheEmergencyPages() {
+  const [pages, statics] = await Promise.all([caches.open(PAGES_CACHE), caches.open(STATIC_CACHE)]);
+  const assets = new Set();
+  for (const path of EMERGENCY_PAGES) {
+    const response = await fetch(path);
+    if (!response.ok) throw new Error(`${path}: ${response.status}`);
+    const html = await response.clone().text();
+    for (const [url] of html.matchAll(/\/_next\/static\/[^"'\\\s<>)]+/g)) assets.add(url);
+    await pages.put(path, response);
+  }
+  // Um ficheiro que falhe não deita fora o resto: o texto abre na mesma.
+  await Promise.allSettled(
+    [...assets].map(async (url) => {
+      if (await statics.match(url)) return;
+      const response = await fetch(url);
+      if (response.ok) await statics.put(url, response);
+    }),
+  );
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(PAGES_CACHE)
       .then((cache) => cache.addAll(PRECACHE))
+      .then(precacheEmergencyPages)
       .then(() => self.skipWaiting()),
   );
 });
