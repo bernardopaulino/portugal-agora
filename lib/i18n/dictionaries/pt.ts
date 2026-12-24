@@ -1,4 +1,5 @@
 import { ipmaAreaLabel, type District } from "@/data/districts";
+import { zonePhrase, zonePhrases } from "@/data/warning-areas";
 import type { Locale } from "@/lib/i18n/locales";
 
 import { joinWith, ofPlace, plural, ptCapital, ptInArea } from "./grammar";
@@ -159,7 +160,11 @@ export const pt = {
     testFailed: "Não foi possível enviar. Desative e volte a ativar as notificações.",
     heading: "Notificações",
     intro: (inPlace: string) =>
-      `Receba uma notificação neste dispositivo quando o IPMA emitir ou subir um aviso ${inPlace}.`,
+      `Receba uma notificação neste dispositivo quando o IPMA emitir um aviso novo, ou subir um que já existe, ${inPlace}.`,
+    /** As zonas de aviso das ilhas, para escolher só as que interessam. */
+    zones: "Zonas",
+    /** Junta-se ao aviso novo, porque a notificação nova substitui a anterior. */
+    still: (warnings: string) => `Continua: ${warnings}`,
     enable: "Ativar notificações",
     disable: "Desativar notificações",
     on: (inPlace: string) => `Notificações ativas para os avisos ${inPlace}.`,
@@ -171,7 +176,7 @@ export const pt = {
       "Este browser não suporta notificações. No iPhone e no iPad, adicione primeiro o site ao ecrã principal.",
     error: "Não foi possível guardar a escolha. Tente de novo daqui a pouco.",
     privacy:
-      "Guardamos só o endereço técnico de notificação deste browser, os distritos escolhidos, o nível e se quer incêndios e sismos. Ao desativar, apagamos tudo.",
+      "Guardamos só o endereço técnico de notificação deste browser, os distritos (nas ilhas, também as zonas) escolhidos, o nível e se quer incêndios e sismos. Ao desativar, apagamos tudo.",
   },
   /** Histórico dos últimos 7 dias (avisos e incêndios). */
   history: {
@@ -232,18 +237,21 @@ export const pt = {
       region === "continente"
         ? `Concelho do distrito de ${district}`
         : `Concelho da Região Autónoma ${region === "acores" ? "dos Açores" : "da Madeira"}`,
-    intro:
-      "O que se passa agora no concelho: os avisos do IPMA para o distrito, o risco de incêndio, os incêndios em curso, os sismos perto e o tempo na estação mais próxima.",
+    intro: (region: string) =>
+      `O que se passa agora no concelho: os avisos do IPMA para ${region === "continente" ? "o distrito" : region === "acores" ? "o grupo de ilhas" : "a zona"}, o risco de incêndio, os incêndios em curso, os sismos perto e o tempo na estação mais próxima.`,
     loading: "A carregar os dados…",
     warningsTitle: "Avisos meteorológicos",
-    warningsNote: (inPlace: string) =>
-      `O IPMA emite avisos por distrito (nas ilhas, por grupo de ilhas), não por concelho. Estes são os avisos ${inPlace}.`,
+    /** `inZone`: "em Lisboa", "no Grupo Central dos Açores". */
+    warningsNote: (region: string, inZone: string) =>
+      `O IPMA emite avisos ${region === "continente" ? "por distrito" : region === "acores" ? "por grupo de ilhas" : "por zona (costa norte, costa sul, regiões montanhosas e Porto Santo)"}, não por concelho. Estes são os avisos ${inZone}.`,
     warningsNone: (inPlace: string) => `Sem avisos meteorológicos ${inPlace}.`,
     riskTitle: "Risco de incêndio",
     riskMainlandOnly: "O IPMA só publica o risco de incêndio por concelho no continente.",
     firesNotCovered: "O Fogos.pt não tem dados dos Açores.",
     quakesTitle: (km: number) => `Sismos a menos de ${km} km`,
-    stationDistance: (km: number) => `A estação fica a ${km} km do centro do concelho.`,
+    /** `climb`: metros acima (ou abaixo, negativo) da sede; null se não for de assinalar. */
+    stationDistance: (km: number, climb: number | null) =>
+      `A estação fica a ${km} km da sede do concelho${climb === null ? "" : ` e ${Math.abs(climb)} m mais ${climb > 0 ? "acima, onde costuma estar mais frio" : "abaixo, onde costuma estar mais quente"}`}.`,
     forecastTitle: (name: string) => `Previsão para o concelho de ${name}`,
     hoursTitle: "Próximas horas",
     hoursNote: "Temperatura e probabilidade de chuva de 3 em 3 horas. Fonte: IPMA.",
@@ -311,6 +319,9 @@ export const pt = {
   districtName: (d: District) => d.name,
   /** "em Lisboa", "no Porto", "nos Açores". */
   inPlace: (d: District) => d.inName,
+  /** Como inPlace, mas só as áreas de aviso indicadas: "no Grupo Central dos Açores". */
+  inZone: (d: District, areas: readonly string[]) =>
+    zonePhrase(d, areas, zonePhrases.pt, joinWith("e")) ?? d.inName,
   /** Capital do distrito (previsão, ar e UV). */
   capitalName: (d: District) => d.capital,
   /** Área de aviso do IPMA: o distrito, ou a zona das ilhas ("Açores, Grupo Central"). */
@@ -329,6 +340,14 @@ export const pt = {
     districtCalm: (inPlace: string) => `Sem avisos meteorológicos ${inPlace}.`,
     districtLevel: (level: LevelKey, types: string, inPlace: string) =>
       `Aviso ${pt.levelAdjective[level]} de ${types}${inPlace ? ` ${inPlace}` : ""}.`,
+  },
+  /** A linha por baixo do título: já em vigor ou só previsto. `when`: "hoje às 22:00". */
+  timing: {
+    until: (when: string) => `em vigor até ${when}`,
+    from: (when: string) => `previsto a partir de ${when}`,
+    again: (until: string, when: string) => `${until} e de novo a partir de ${when}`,
+    /** `places`: onde já vigora ("no Porto e em Braga"). */
+    partly: (places: string) => `em vigor ${places}, previsto nos restantes`,
   },
   topics: {
     warnings: "Avisos",

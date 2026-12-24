@@ -2,6 +2,7 @@
 
 import { type Concelho } from "@/data/concelhos";
 import { type District } from "@/data/districts";
+import { warningAreasOf } from "@/data/warning-areas";
 import { useConcelhoForecast } from "@/lib/hooks/concelho-forecast";
 import { useLiveState } from "@/lib/hooks/live-state";
 import { useWeather } from "@/lib/hooks/weather";
@@ -47,12 +48,12 @@ export function ConcelhoView({ concelho, district }: { concelho: Concelho; distr
   const weather = useWeather();
   const { own: ownData, place: ownPlace, days } = useConcelhoForecast(concelho, district);
   const name = t.concelhoName(concelho.dico, concelho.name);
-  const inPlace = t.inPlace(district);
+  const inZone = t.inZone(district, warningAreasOf(concelho));
 
   const head = (
     <PageHead
       title={name}
-      intro={`${t.concelho.kicker(district.region, t.districtName(district))}. ${t.concelho.intro}`}
+      intro={`${t.concelho.kicker(district.region, t.districtName(district))}. ${t.concelho.intro(district.region)}`}
       generatedAt={state?.generatedAt}
       back={{ href: path(`/${district.slug}`), label: t.districtName(district) }}
     />
@@ -74,6 +75,11 @@ export function ConcelhoView({ concelho, district }: { concelho: Concelho; distr
   const nearby = concelhoNearby(state, weather, concelho, district, ownData);
   const { warnings, fires, quakes, riskRows, station, seaSpot, air, uv, showFires, showQuakes } =
     nearby;
+  // Só uma diferença de altitude que se note no termómetro (300 m ≈ 2 °C).
+  const climb =
+    station?.climb != null && Math.abs(station.climb) >= 300
+      ? Math.round(station.climb / 50) * 50
+      : null;
   const tiles = concelhoTiles(state, nearby, concelho, district, days, t);
 
   /** Uma linha de dois cartões da mesma altura; um cartão sozinho ocupa a linha. */
@@ -102,7 +108,9 @@ export function ConcelhoView({ concelho, district }: { concelho: Concelho; distr
               result={weather.stations}
               district={district}
               note={
-                station.km >= 5 ? t.concelho.stationDistance(Math.round(station.km)) : undefined
+                station.km >= 5 || climb !== null
+                  ? t.concelho.stationDistance(Math.round(station.km), climb)
+                  : undefined
               }
             />
           ) : null}
@@ -135,13 +143,16 @@ export function ConcelhoView({ concelho, district }: { concelho: Concelho; distr
         {/* 3. Avisos e riscos. */}
         <div className={row}>
           <Section id="avisos" title={t.concelho.warningsTitle} result={state.warnings} size="md">
-            <p className="text-base text-ink-2">{t.concelho.warningsNote(inPlace)}</p>
+            <p className="text-base text-ink-2">
+              {t.concelho.warningsNote(district.region, inZone)}
+            </p>
             {state.warnings.data ? (
               <WarningGroups
                 warnings={warnings}
                 reference={reference}
-                emptyText={t.concelho.warningsNone(inPlace)}
-                showPlaces={district.region === "acores"}
+                emptyText={t.concelho.warningsNone(inZone)}
+                // Na Madeira um concelho tem mais do que uma área (costa e serra).
+                showPlaces={district.region !== "continente"}
               />
             ) : (
               <EmptyState>{t.empty.warningsDown}</EmptyState>
