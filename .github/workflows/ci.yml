@@ -48,6 +48,10 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      # Chave pública só dos testes (a privada foi deitada fora): sem ela, a
+      # secção das notificações não existe no build. Não é a de produção.
+      NEXT_PUBLIC_VAPID_PUBLIC_KEY: BBgRm7squ_l975JsKIwxZ9K47p9CK1sAxQJ2oF_W0S1oeUStcLboKSVfb8B_a83bXRkGoIMNGhQXe6ssSGhMlSw
     steps:
       - uses: actions/checkout@v7
 

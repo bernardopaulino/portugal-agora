@@ -37,13 +37,14 @@ export type ExtraSources = Partial<Record<keyof typeof extraMaxAgeMinutes, Sourc
  * qualidade do ar) ou a do ficheiro (Last-Modified do IPMA). O Fogos.pt não
  * diz nenhuma das duas, por isso não se verifica.
  *
- * Limites em horas, com folga para um ou dois atrasos: o IPMA refaz os avisos,
- * os sismos e as observações de hora a hora (mais ou menos), e o risco de
- * incêndio, o UV e o mar uma ou mais vezes por dia.
+ * Limites em horas, com folga: o IPMA refaz as observações de hora a hora e o
+ * risco de incêndio, o UV e o mar uma ou mais vezes por dia. Os avisos e os
+ * sismos não têm hora certa (sem novidades, o ficheiro fica igual mais de uma
+ * hora): 12 h apanha uma fonte parada sem dar alarmes falsos numa noite calma.
  */
 export const maxDataAgeHours: Partial<Record<Key | keyof typeof extraMaxAgeMinutes, number>> = {
-  warnings: 6,
-  earthquakes: 6,
+  warnings: 12,
+  earthquakes: 12,
   fireRisk: 36,
   uv: 36,
   airQuality: 4,

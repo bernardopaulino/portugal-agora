@@ -88,19 +88,19 @@ describe("sourcesHealth", () => {
     const file = (id: SourceResult<never[]>["id"], dataAt: string) => ({ ...ok(id, []), dataAt });
 
     it("um ficheiro do IPMA parado há horas conta como desatualizado", () => {
-      const report = health({ warnings: file("ipma-warnings", hoursAgo(9)) });
+      const report = health({ warnings: file("ipma-warnings", hoursAgo(13)) });
       expect(report.ok).toBe(false);
       expect(find(report, "ipma-warnings")).toMatchObject({
         health: "stale",
         status: "ok",
         ageMinutes: 0,
         frozen: true,
-        dataAt: hoursAgo(9),
+        dataAt: hoursAgo(13),
       });
     });
 
     it("dentro da folga, e sem hora conhecida, está tudo bem", () => {
-      expect(health({ warnings: file("ipma-warnings", hoursAgo(2)) }).ok).toBe(true);
+      expect(health({ warnings: file("ipma-warnings", hoursAgo(10)) }).ok).toBe(true);
       // O UV só é refeito uma ou duas vezes por dia.
       expect(health({ uv: file("ipma-uv", hoursAgo(20)) }).ok).toBe(true);
       expect(find(health(), "fogos")).not.toHaveProperty("dataAt");
