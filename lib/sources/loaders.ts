@@ -234,13 +234,15 @@ export const airQualitySource: SourceDef<AirQualityReading[]> = source({
 export interface ObservationsData {
   /** Estação de referência de cada distrito. */
   byDistrict: Record<string, StationObservation>;
-  /** Todas as estações (o concelho escolhe a mais próxima). */
+  /** Todas as estações (o concelho escolhe a que melhor descreve a sua sede). */
   stations: StationObservation[];
 }
 
 /** Observações das estações: um só ficheiro (450 KB) para os distritos e para as estações. */
 export const observationsSource: SourceDef<ObservationsData> = source({
   id: "ipma-observations",
+  // v2: só a leitura mais recente de cada estação, com a altitude (a v1 misturava 3 horas).
+  key: "ipma-observations-v2",
   every: 600,
   staleAfterMinutes: 120,
   requests: () =>
