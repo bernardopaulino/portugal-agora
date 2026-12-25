@@ -532,6 +532,9 @@ export const en: Dictionary = {
   },
   map: {
     loading: "Loading the map…",
+    failed: "The map did not open. The same information is in the lists on this page.",
+    noWebgl:
+      "This browser cannot show the map (it has no WebGL 2). The same information is in the lists on this page.",
     zone: "Map area",
     riskDay: "Wildfire risk day",
     show: "Show on the map",
@@ -629,8 +632,6 @@ export const en: Dictionary = {
     group: "Map view",
     map: "Map",
     threeD: "3D",
-    unavailable:
-      "The 3D view needs WebGL, which this browser doesn't have. The map is still available.",
     lost: "The 3D view stopped working in this browser. We've gone back to the map.",
     depthLegend: (x) =>
       `Each earthquake sits at its depth, below the epicentre. Depth exaggerated ${x}×.`,

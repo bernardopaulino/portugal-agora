@@ -574,6 +574,9 @@ export const pt = {
   },
   map: {
     loading: "A carregar o mapa…",
+    failed: "O mapa não abriu. A mesma informação está nas listas desta página.",
+    noWebgl:
+      "Este browser não consegue mostrar o mapa (não tem WebGL 2). A mesma informação está nas listas desta página.",
     zone: "Zona do mapa",
     riskDay: "Dia do risco de incêndio",
     show: "Mostrar no mapa",
@@ -674,8 +677,6 @@ export const pt = {
     group: "Vista do mapa",
     map: "Mapa",
     threeD: "3D",
-    unavailable:
-      "A vista 3D precisa de WebGL, que este browser não tem. O mapa continua disponível.",
     lost: "A vista 3D deixou de funcionar neste browser. Voltámos ao mapa.",
     depthLegend: (x: number) =>
       `Cada sismo está à sua profundidade, por baixo do epicentro. Profundidade exagerada ${x}×.`,

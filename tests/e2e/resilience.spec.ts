@@ -67,3 +67,24 @@ test("se falhar até o cabeçalho, fica uma página simples com o 112", async ({
   await expect(page.getByRole("link", { name: "112" }).first()).toHaveAttribute("href", "tel:112");
   await expectAccessible(page);
 });
+
+test("sem WebGL falta o mapa, mas os avisos continuam a ler-se", async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+      value(this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+        return type === "webgl2" ? null : Reflect.apply(original, this, [type, ...rest]);
+      },
+    });
+  });
+  for (const [path, title, list] of [
+    ["/avisos", "Avisos meteorológicos", "Em vigor e previstos"],
+    ["/sismos", "Sismos", "Últimos 7 dias"],
+  ] as const) {
+    await page.goto(path);
+    await expect(page.getByText("Este browser não consegue mostrar o mapa")).toBeVisible();
+    await expect(pageTitle(page)).toHaveText(title);
+    await expect(page.getByRole("heading", { name: list })).toBeVisible();
+  }
+  await expectAccessible(page);
+});

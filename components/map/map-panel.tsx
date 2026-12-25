@@ -14,6 +14,7 @@ import type { OnSelect, Selection } from "@/lib/selection";
 import type { CountryState } from "@/lib/state/aggregate";
 import { cn } from "@/lib/utils";
 
+import { MapBoundary } from "./map-boundary";
 import { MapControls } from "./map-controls";
 import { MapDetail } from "./map-detail";
 import { MapLegend } from "./map-legend";
@@ -113,35 +114,35 @@ export function MapPanel({
         region={shownRegion}
         onRegion={onRegion}
       />
-      {mode3d && !can3d ? (
-        <p className="text-sm text-ink-2">{lost ? t.view3d.lost : t.view3d.unavailable}</p>
-      ) : null}
+      {mode3d && lost ? <p className="text-sm text-ink-2">{t.view3d.lost}</p> : null}
       <div className="relative h-[45vh] min-h-[300px] overflow-hidden rounded-2xl glass sm:h-[62vh] sm:min-h-[360px] lg:h-[min(66vh,720px)]">
-        {active3d === "depth" ? (
-          <Depth
-            quakes={quakes}
-            region={shownRegion}
-            focus={focus}
-            selection={selection}
-            onSelect={onSelect}
-            onClear={onClearSelection}
-            generatedAt={state.generatedAt}
-            onFailed={onWebglLost}
-          />
-        ) : (
-          <Map2d
-            state={state}
-            layer={layer}
-            riskDay={riskDay}
-            selection={selection}
-            onSelect={onSelect}
-            onClear={onClearSelection}
-            region={shownRegion}
-            focus={focus}
-            view3d={active3d !== null}
-            onWebglLost={onWebglLost}
-          />
-        )}
+        <MapBoundary>
+          {active3d === "depth" ? (
+            <Depth
+              quakes={quakes}
+              region={shownRegion}
+              focus={focus}
+              selection={selection}
+              onSelect={onSelect}
+              onClear={onClearSelection}
+              generatedAt={state.generatedAt}
+              onFailed={onWebglLost}
+            />
+          ) : (
+            <Map2d
+              state={state}
+              layer={layer}
+              riskDay={riskDay}
+              selection={selection}
+              onSelect={onSelect}
+              onClear={onClearSelection}
+              region={shownRegion}
+              focus={focus}
+              view3d={active3d !== null}
+              onWebglLost={onWebglLost}
+            />
+          )}
+        </MapBoundary>
         {selection ? (
           <MapDetail state={state} selection={selection} layer={layer} onClose={onClearSelection} />
         ) : null}
