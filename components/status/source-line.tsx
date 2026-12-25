@@ -19,6 +19,7 @@ const credit: Record<SourceId, { label: string; url: string; logo?: string }> = 
   "ipma-precip": { ...attributions.ipma, logo: "/fontes/ipma.svg" },
   "ipma-pdsi": { ...attributions.ipma, logo: "/fontes/ipma.svg" },
   "nasa-firms": attributions.firms,
+  rainviewer: attributions.rainviewer,
 };
 
 /**

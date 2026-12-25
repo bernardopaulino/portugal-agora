@@ -139,6 +139,31 @@ export function SourcesEn() {
         normal.
       </p>
 
+      <h2 id="radar">Rain radar</h2>
+      <p>
+        Source:{" "}
+        <a href="https://www.rainviewer.com" rel="noopener">
+          RainViewer
+        </a>
+        , which brings together weather radar images from many countries. In Portugal they come from
+        IPMA&apos;s five radars: Arouca, Coruche, Loulé, Porto Santo and Terceira. We show the last
+        2 hours, every 20 minutes. There is no forecast, and each image says what time it is from.
+      </p>
+      <h3>How we read the rain</h3>
+      <p>
+        A radar measures the echo from raindrops, and the intensity is estimated from it (the
+        Marshall-Palmer formula). We use the World Meteorological Organization&apos;s limits: light,
+        under 2.5 mm per hour; moderate, 2.5 to 10; heavy, 10 to 50; very heavy, 50 or more. We say
+        it is raining in a district when the radar shows rain over at least 2% of its area.
+      </p>
+      <p>
+        <strong>It does not see all the rain, and not everything it sees is rain.</strong> Anything
+        lighter than 0.3 mm per hour is left out, and the view is poorer far from the radars, as in
+        Flores and Corvo. Wind turbine blades show up as rain that never moves: we remove small
+        patches that sit on wind farms (positions from OpenStreetMap), so an isolated shower right
+        on top of one may be missing too.
+      </p>
+
       <h2 id="satelite">Satellite detections</h2>
       <p>
         Source:{" "}
@@ -172,6 +197,14 @@ export function SourcesEn() {
         </a>
         , CC BY licence. The municipality outlines in the Azores and Madeira come from OpenStreetMap
         (ODbL), simplified.
+      </p>
+      <p>
+        The parishes, towns and villages that the search finds come from{" "}
+        <a href="https://www.geonames.org" rel="noopener">
+          GeoNames
+        </a>{" "}
+        (CC BY 4.0 licence), with corrected names and a few places added by us. Each one opens the
+        page of its municipality.
       </p>
       <h3 id="vista-3d">The 3D view of the maps</h3>
       <p>

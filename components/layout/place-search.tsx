@@ -8,8 +8,9 @@ import { useI18n } from "@/lib/i18n/client";
 type PlaceSearchDialog = (typeof import("./place-search-dialog"))["PlaceSearchDialog"];
 
 /**
- * Botão da lupa no cabeçalho: procurar um concelho ou um distrito pelo nome.
- * O seletor ao lado só mostra os concelhos do distrito que já está escolhido.
+ * Botão da lupa no cabeçalho: procurar um sítio pelo nome (distrito, concelho,
+ * freguesia ou localidade). O seletor ao lado só mostra os concelhos do
+ * distrito que já está escolhido.
  *
  * A janela só se descarrega quando alguém a quer abrir. Sem next/dynamic: o
  * React segura 300 ms o que aparece por Suspense, e quem começasse logo a

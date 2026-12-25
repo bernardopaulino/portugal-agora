@@ -24,9 +24,9 @@ test("sem rede, a página de emergência abre mesmo sem nunca ter sido visitada"
   // Com os estilos e o código: a barra "sem ligação" é o React que a põe.
   await expect(page.getByText("Sem ligação à internet.")).toBeVisible();
   // A pesquisa, que ainda não foi descarregada, não abre, mas também não estraga a página.
-  await page.getByRole("button", { name: "Procurar concelho ou distrito" }).click();
+  await page.getByRole("button", { name: "Procurar um sítio" }).click();
   await expect(
-    page.getByRole("button", { name: "Procurar concelho ou distrito", expanded: false }),
+    page.getByRole("button", { name: "Procurar um sítio", expanded: false }),
   ).toBeVisible();
   await expect(pageTitle(page)).toHaveText("Em caso de emergência");
   await page.goto("/en/emergencia");
@@ -65,5 +65,26 @@ test("se falhar até o cabeçalho, fica uma página simples com o 112", async ({
   await page.goto("/avisos");
   await expect(pageTitle(page)).toHaveText("O site teve um problema.");
   await expect(page.getByRole("link", { name: "112" }).first()).toHaveAttribute("href", "tel:112");
+  await expectAccessible(page);
+});
+
+test("sem WebGL falta o mapa, mas os avisos continuam a ler-se", async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+      value(this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+        return type === "webgl2" ? null : Reflect.apply(original, this, [type, ...rest]);
+      },
+    });
+  });
+  for (const [path, title, list] of [
+    ["/avisos", "Avisos meteorológicos", "Em vigor e previstos"],
+    ["/sismos", "Sismos", "Últimos 7 dias"],
+  ] as const) {
+    await page.goto(path);
+    await expect(page.getByText("Este browser não consegue mostrar o mapa")).toBeVisible();
+    await expect(pageTitle(page)).toHaveText(title);
+    await expect(page.getByRole("heading", { name: list })).toBeVisible();
+  }
   await expectAccessible(page);
 });

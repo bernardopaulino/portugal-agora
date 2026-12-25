@@ -1,3 +1,4 @@
+import type { RainLevel } from "@/lib/radar/scale";
 import type { MapLevel } from "@/lib/state/levels";
 
 /*
@@ -24,6 +25,10 @@ export interface MapPalette {
   /** Pontos do tempo observado e do mar. */
   observed: string;
   sea: string;
+  /** Os nomes das localidades; sem ela, ficam com a cor do mapa base. */
+  placeNames?: string;
+  /** Cor de cada intensidade da chuva no radar. */
+  rain: Record<RainLevel, string>;
   /** Incêndios sem nível (já resolvidos). */
   fireNone: string;
   /** Sombreado do relevo na vista 3D dos incêndios. */

@@ -27,7 +27,8 @@ export type SourceId =
   | "openmeteo-aq"
   | "ipma-precip"
   | "ipma-pdsi"
-  | "nasa-firms";
+  | "nasa-firms"
+  | "rainviewer";
 
 export interface Place {
   /** Slug do distrito/região, quando conhecido. */

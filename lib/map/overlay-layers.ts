@@ -138,6 +138,20 @@ export function overlayLayers(
       source: "districts",
       paint: { "line-color": p.districtLine, "line-width": 0.8, "line-opacity": 0.6 },
     }),
+    // Radar: as imagens ficam por baixo destas duas (use-radar.ts); a área é só para se tocar.
+    below({
+      id: "radar-fill",
+      type: "fill",
+      source: "districts",
+      ...(focus ? { filter: ["==", ["get", "slug"], focus] } : {}),
+      paint: { "fill-color": "#000000", "fill-opacity": 0 },
+    }),
+    below({
+      id: "radar-line",
+      type: "line",
+      source: "districts",
+      paint: { "line-color": p.districtLine, "line-width": 1, "line-opacity": 0.8 },
+    }),
     ...focusLayers,
     on({
       id: "selected-concelho",

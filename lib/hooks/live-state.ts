@@ -10,6 +10,8 @@ import type { LayerId } from "@/lib/map/layers";
 import type { CountryState } from "@/lib/state/aggregate";
 import { takeEarlyState } from "@/lib/state/early-fetch";
 
+import { useHash } from "./external";
+
 /** Quantas respostas de /api/state chegaram desde que o site abriu (ver useHighlightNew). */
 let refreshes = 0;
 export const refreshCount = () => refreshes;
@@ -44,12 +46,19 @@ export function useLiveState(): CountryState | null {
 /**
  * Estado do mapa detalhado de uma página: a camada mostrada (uma de cada
  * vez, a do tema da página), o que está selecionado e a zona. `showOnMap`
- * seleciona e desce até ao mapa.
+ * seleciona e desce até ao mapa. O endereço pode pedir outra camada da página
+ * ("/avisos#radar").
  * O ref da secção do mapa vem à parte: o React Compiler não deixa passar
  * um objeto com um ref durante o render.
  */
-export function useMapControls(initialLayer: LayerId, initialRegion: Region = "continente") {
-  const [layer, setLayer] = useState<LayerId>(initialLayer);
+export function useMapControls(views: readonly LayerId[], initialRegion: Region = "continente") {
+  const asked = useHash();
+  // A escolha vale para o endereço em que foi feita: chegar outra vez por uma
+  // ligação com "#radar" abre o radar, mesmo com a página guardada pelo Next.
+  const [chosen, setChosen] = useState<{ layer: LayerId; hash: string }>();
+  const layer =
+    (chosen?.hash === asked ? chosen.layer : views.find((v) => v === asked)) ?? views[0]!;
+  const setLayer = useCallback((next: LayerId) => setChosen({ layer: next, hash: asked }), [asked]);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [region, setRegion] = useState<Region>(initialRegion);
   const mapRef = useRef<HTMLElement>(null);

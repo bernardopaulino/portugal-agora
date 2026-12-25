@@ -32,7 +32,8 @@ Agendador externo (QStash, 4 min) ──▶ /api/cron/tick: verifica as fontes e
 - **Filtros que dependem da hora** (avisos terminados, sismos com mais de 7 dias) correm a cada leitura (`prune`), porque os dados ficam guardados até a fonte mudar.
 
 - **As páginas são estáticas e não levam dados** (inicial, 4 temas, 3 páginas de texto, as 5 páginas de cada distrito e as dos concelhos, em cada idioma): são geradas no deploy e nunca renovadas. O browser vai buscar o estado ao `/api/state` (`useLiveState`, null até chegar; os mapas ficam a cinzento com `PENDING_STATE`) e renova-o a cada minuto. O pedido começa logo no `<head>` (`lib/state/early-fetch.ts`), em paralelo com o JavaScript. Entre páginas, o browser usa a cópia pedida de antemão (prefetch) durante 30 min (`staleTimes.static`), e um traço no topo (`NavigationProgress`) mostra que a página está a mudar. As imagens de partilha são geradas a pedido e ficam 15 min na CDN. Ver "ISR writes" em [OPERACAO.md](OPERACAO.md).
-- **As APIs externas nunca são chamadas pelo browser.** O servidor agrega tudo, o que respeita os limites de cada fonte (uma verificação por período, não uma por visitante; a maioria é um 304 sem corpo).
+- **As APIs externas nunca são chamadas pelo browser.** O servidor agrega tudo, o que respeita os limites de cada fonte (uma verificação por período, não uma por visitante; a maioria é um 304 sem corpo). A exceção são as imagens dos mapas: OpenFreeMap, Mapterhorn (relevo) e RainViewer (radar), e só quando se veem.
+- **Radar de chuva** (`lib/radar/`): o RainViewer só dá imagens já pintadas. Como cada intensidade tem a sua cor, lê-se cada píxel (`scale.ts`), tiram-se os ecos dos parques eólicos (`clutter.ts`) e pinta-se com as cores do site. O mesmo código corre no servidor, que lê quatro imagens e resume a chuva por distrito, e no browser, que as desenha (`components/map/radar-tiles.ts`, um protocolo do MapLibre): o mapa e o texto nunca se contradizem. O PNG é lido à mão (`png.ts`) porque alguns browsers alteram de propósito os píxeis lidos de um canvas.
 - **As horas do IPMA são UTC sem sufixo** (confirmado no código do próprio site do IPMA) e são mostradas na hora local de cada região.
 
 ## Idiomas
@@ -73,7 +74,7 @@ app/                      só rotas: páginas finas que montam uma vista, APIs, 
   api/
     state/                estado agregado do país
     sources/[id]/         dados normalizados de uma fonte (transparência/depuração)
-    weather/ forecast/ clima/ hotspots/    tempo, previsões, clima e satélite, pedidos à parte
+    weather/ forecast/ clima/ hotspots/ radar/    tempo, previsões, clima, satélite e radar, à parte
     history/              histórico de avisos e incêndios
     push/                 subscrições das notificações
     client-error/         regista os erros das páginas (sem dados de quem os viu)
@@ -107,11 +108,12 @@ lib/                      lógica sem interface (ver "Camadas")
                           health (fontes em baixo ou paradas), district, concelho
   map/                    contas do mapa: dados, camadas, cores, seleção, câmara, e as da vista
                           3D dos sismos (quake-depth-*)
+  radar/                  radar de chuva: ler as imagens, tirar ecos falsos, resumir por distrito
   scene/                  contas da cena 3D: planos de câmara por secção, relevo, camadas, temas
   cache/                  armazém das fontes no Redis e verificação do Redis para o /api/health
   cron/                   o que corre a cada tick: fontes em atraso, notificações, histórico
   history/ push/          histórico no Redis; deteção de mudanças e envio das notificações
-  search/ errors/         pesquisa de concelhos e distritos; registo dos erros do browser
+  search/ errors/         pesquisa de sítios pelo nome; registo dos erros do browser
   feeds/                  RSS de cada tema
   hooks/                  hooks do browser (estado ao vivo, tempo, previsão do concelho,
                           histórico, WebGL)
@@ -127,7 +129,8 @@ data/                     tabelas estáticas: distritos, concelhos (DICO), locai
                           áreas de aviso das ilhas, sedes e altitudes, tipos de tempo,
                           formas do mapa (alguns gerados por scripts/data/)
 assets/fonts/             letras das imagens de partilha (Barlow Semi Condensed, Atkinson Hyperlegible Next; OFL)
-public/                   sw.js (service worker), geo/ (CAOP 2025, GeoJSON), icons/, fontes/ (logótipos)
+public/                   sw.js (service worker), geo/ (CAOP 2025, GeoJSON; nomes da pesquisa),
+                          icons/, fontes/ (logótipos)
 
 scripts/
   data/                   geradores de data/ e public/geo/ (correr à mão quando muda a CAOP ou o IPMA)
@@ -160,6 +163,23 @@ Todo o texto do site está em `lib/i18n/dictionaries/`: `pt.ts` (a referência),
 ## Regenerar os limites administrativos
 
 Os ficheiros em `public/geo/` foram gerados a partir dos GeoPackages oficiais da CAOP 2025 (DGT), simplificados com `geopandas` (tolerância de 400 m para os distritos, 150 m para as ilhas e 250 m para os concelhos). Quando sair uma nova CAOP, basta repetir o processo com os ficheiros novos e depois correr `node scripts/data/build-map-shapes.mjs`, que gera as formas do mapa do boletim e do logótipo (`data/map-shapes.ts`). Nos Açores, o script aproxima os três grupos de ilhas (encolhe o mar entre eles) para as ilhas caberem maiores na caixa; a mesma conversão é usada para pôr os sismos no sítio certo.
+
+## Regenerar os nomes da pesquisa
+
+`public/geo/localidades.json` tem as freguesias e localidades de cada concelho, do [GeoNames](https://www.geonames.org) (CC BY 4.0). O script deixa de fora os sítios que o GeoNames põe no concelho errado (confirma com os contornos da CAOP) e junta uns quantos que lhe faltam. Quando mudarem as freguesias, descarregar e abrir https://download.geonames.org/export/dump/PT.zip e correr:
+
+```bash
+node scripts/data/build-localities.mjs caminho/para/PT.txt
+```
+
+## Regenerar as tabelas do radar
+
+O resumo da chuva por distrito precisa de saber a que distrito pertence cada píxel das imagens (`data/radar-grid.ts`, a partir de `public/geo/distritos.json`; refazer com uma CAOP nova), e o filtro dos ecos falsos, de onde há turbinas eólicas (`data/wind-farms.ts`, do OpenStreetMap; refazer de tempos a tempos, quando houver parques novos). O pedido a fazer ao Overpass está no início do segundo script:
+
+```bash
+node scripts/data/build-radar-grid.mjs
+node scripts/data/build-wind-farms.mjs caminho/para/turbinas.json
+```
 
 ## Regenerar o índice do relevo
 

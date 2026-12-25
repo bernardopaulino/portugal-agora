@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { fetchJson, SourceError } from "@/lib/http/fetch-json";
+import { fetchBytes, fetchJson, SourceError } from "@/lib/http/fetch-json";
 
 const schema = z.object({ owner: z.literal("IPMA"), data: z.array(z.unknown()) });
 
@@ -66,6 +66,24 @@ describe("fetchJson", () => {
     const fetchImpl = mockFetch(new TypeError("fetch failed"));
     await expect(fetchJson("https://a/b", { schema, fetchImpl })).rejects.toMatchObject({
       kind: "network",
+    });
+  });
+});
+
+describe("fetchBytes", () => {
+  it("devolve os bytes tal como vieram, com o mesmo User-Agent", async () => {
+    const fetchImpl = mockFetch(new Response(new Uint8Array([137, 80, 78, 71])));
+    const bytes = await fetchBytes("https://a/b.png", { fetchImpl });
+    expect([...new Uint8Array(bytes)]).toEqual([137, 80, 78, 71]);
+    const headers = fetchImpl.mock.calls[0]?.[1]?.headers as Record<string, string>;
+    expect(headers["User-Agent"]).toMatch(/^PortugalAgora\/1\.0 \(\+/);
+  });
+
+  it("falha com o código da resposta, em vez de devolver a página de erro", async () => {
+    const fetchImpl = mockFetch(new Response("slow down", { status: 429 }));
+    await expect(fetchBytes("https://a/b.png", { fetchImpl })).rejects.toMatchObject({
+      kind: "http",
+      status: 429,
     });
   });
 });

@@ -38,6 +38,7 @@ Os dados atualizam-se sozinhos a cada minuto, o site funciona sem rede com os ú
 | 🌲 **Risco de incêndio**     | Por concelho, hoje e amanhã, com a altura de cada concelho a repetir a classe de risco               |
 | 🌬️ **Qualidade do ar e UV**  | Estimativa Copernicus CAMS nas capitais de distrito e índice UV do IPMA                              |
 | 🌦️ **Tempo e mar**           | Previsão a 5 dias, observação na estação mais representativa e estado do mar nos distritos com costa |
+| 🌧️ **Radar de chuva**        | Onde choveu nas últimas 2 horas, no mapa e em palavras, por distrito                                 |
 | 📍 **Perto de mim**          | A localização passa a distrito e concelho **no próprio dispositivo**; nada é enviado ao servidor     |
 
 <table>
@@ -78,15 +79,17 @@ WCAG 2.2 AA, verificado com axe em cada build. Letra Atkinson Hyperlegible Next 
 | Qualidade do ar e pólen (estimativa)       | [Open-Meteo](https://open-meteo.com) / Copernicus CAMS, CC BY 4.0                                       | 30 min      |
 | Chuva (20 dias) e seca (PDSI) por concelho | IPMA (só continente)                                                                                    | 6 h / 1 dia |
 | Pontos de calor por satélite               | [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov) (VIIRS), dados abertos; chave opcional para as ilhas | 30 min      |
+| Radar de chuva (últimas 2 horas)           | [RainViewer](https://www.rainviewer.com), com os radares do IPMA                                        | 3 min       |
 | Mapa base                                  | [OpenFreeMap](https://openfreemap.org), © OpenStreetMap                                                 | —           |
 | Relevo (vista 3D dos incêndios)            | [Mapterhorn](https://mapterhorn.com) (DGT, IGP, Copernicus GLO-30)                                      | —           |
 | Limites de distritos e concelhos           | CAOP 2025, [DGT](https://www.dgterritorio.gov.pt), CC BY; concelhos das ilhas: OpenStreetMap (ODbL)     | estático    |
+| Freguesias e localidades da pesquisa       | [GeoNames](https://www.geonames.org), CC BY 4.0                                                         | estático    |
 
 A página [/fontes](https://portugalagora.pt/fontes) explica cada fonte e como classificamos incêndios, sismos e qualidade do ar.
 
 ## Como funciona
 
-As APIs externas nunca são chamadas pelo browser. O servidor agrega todas as fontes com uma cache própria para cada uma (de 2 min a 1 h), valida cada resposta com Zod, normaliza-a para um modelo comum e guarda no Redis o último resultado bom. Se uma fonte falhar, o site mostra esse resultado assinalado como desatualizado. As páginas são estáticas e o browser vai buscar o estado a `/api/state` a cada minuto.
+As APIs externas nunca são chamadas pelo browser (só as imagens dos mapas). O servidor agrega todas as fontes com uma cache própria para cada uma (de 2 min a 1 h), valida cada resposta com Zod, normaliza-a para um modelo comum e guarda no Redis o último resultado bom. Se uma fonte falhar, o site mostra esse resultado assinalado como desatualizado. As páginas são estáticas e o browser vai buscar o estado a `/api/state` a cada minuto.
 
 **Stack:** Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4, MapLibre GL, three + @react-three/fiber, SWR, Zod, Upstash Redis, Vitest, Playwright + axe-core. Alojado na Vercel (Paris).
 
@@ -132,3 +135,4 @@ A licença MIT não cobre os dados geográficos em `public/geo/`:
 
 - Os contornos dos distritos e dos concelhos do continente vêm da CAOP 2025 da [DGT](https://www.dgterritorio.gov.pt) (CC BY 4.0).
 - Os contornos dos concelhos dos Açores e da Madeira, em `public/geo/concelhos.json`, são uma base de dados derivada do OpenStreetMap, © contribuidores do OpenStreetMap, disponibilizada sob a [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/) ([direitos de autor do OpenStreetMap](https://www.openstreetmap.org/copyright)).
+- Os nomes das freguesias e localidades, em `public/geo/localidades.json`, vêm do [GeoNames](https://www.geonames.org) (CC BY 4.0), corrigidos e completados por `scripts/data/build-localities.mjs`.

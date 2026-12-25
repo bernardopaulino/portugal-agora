@@ -38,6 +38,47 @@ export interface Validators {
 export type Conditional<T> =
   { notModified: true } | { notModified: false; data: T; validators: Validators };
 
+/** Um pedido com timeout e User-Agent identificável; as falhas de rede viram SourceError. */
+async function send(
+  url: string,
+  {
+    accept,
+    headers = {},
+    timeoutMs,
+    fetchImpl = fetch,
+  }: {
+    accept: string;
+    headers?: Record<string, string>;
+    timeoutMs: number;
+    fetchImpl?: typeof fetch;
+  },
+): Promise<Response> {
+  const e = env();
+  try {
+    return await fetchImpl(url, {
+      headers: {
+        Accept: accept,
+        "User-Agent": buildUserAgent({
+          siteUrl: e.NEXT_PUBLIC_SITE_URL,
+          contactEmail: e.CONTACT_EMAIL,
+        }),
+        ...headers,
+      },
+      // Sempre à fonte: a cache é o Redis, e um 304 só serve se o pedido lá chegar.
+      cache: "no-store",
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+  } catch (error) {
+    if (
+      error instanceof DOMException &&
+      (error.name === "TimeoutError" || error.name === "AbortError")
+    ) {
+      throw new SourceError(`Sem resposta em ${timeoutMs} ms: ${url}`, "timeout");
+    }
+    throw new SourceError(`Falha de rede: ${url}`, "network");
+  }
+}
+
 /**
  * GET JSON com timeout, User-Agent identificável e validação Zod.
  * Todos os adaptadores de fontes passam por aqui: um único sítio para
@@ -68,36 +109,16 @@ export async function fetchJsonIfChanged<T>(
     validators,
     format = "json",
   } = options;
-  const e = env();
   const conditional: Record<string, string> = {};
   if (validators?.etag) conditional["If-None-Match"] = validators.etag;
   if (validators?.lastModified) conditional["If-Modified-Since"] = validators.lastModified;
 
-  let response: Response;
-  try {
-    response = await fetchImpl(url, {
-      headers: {
-        Accept: format === "text" ? "text/csv, text/plain, */*" : "application/json",
-        "User-Agent": buildUserAgent({
-          siteUrl: e.NEXT_PUBLIC_SITE_URL,
-          contactEmail: e.CONTACT_EMAIL,
-        }),
-        ...conditional,
-        ...headers,
-      },
-      // Sempre à fonte: a cache é o Redis, e um 304 só serve se o pedido lá chegar.
-      cache: "no-store",
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-  } catch (error) {
-    if (
-      error instanceof DOMException &&
-      (error.name === "TimeoutError" || error.name === "AbortError")
-    ) {
-      throw new SourceError(`Sem resposta em ${timeoutMs} ms: ${url}`, "timeout");
-    }
-    throw new SourceError(`Falha de rede: ${url}`, "network");
-  }
+  const response = await send(url, {
+    accept: format === "text" ? "text/csv, text/plain, */*" : "application/json",
+    headers: { ...conditional, ...headers },
+    timeoutMs,
+    fetchImpl,
+  });
 
   if (response.status === 304 && (validators?.etag || validators?.lastModified)) {
     return { notModified: true };
@@ -129,4 +150,15 @@ export async function fetchJsonIfChanged<T>(
       lastModified: response.headers.get("last-modified") ?? undefined,
     },
   };
+}
+
+/** GET de um ficheiro binário (as imagens do radar), com as mesmas regras do fetchJson. */
+export async function fetchBytes(
+  url: string,
+  { timeoutMs = 3000, fetchImpl }: { timeoutMs?: number; fetchImpl?: typeof fetch } = {},
+): Promise<ArrayBuffer> {
+  const response = await send(url, { accept: "*/*", timeoutMs, fetchImpl });
+  if (!response.ok)
+    throw new SourceError(`HTTP ${response.status}: ${url}`, "http", response.status);
+  return response.arrayBuffer();
 }

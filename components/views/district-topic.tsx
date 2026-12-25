@@ -29,7 +29,10 @@ type Props = { district: District };
 
 export function DistrictWarningsView({ district }: Props) {
   const { t } = useI18n();
-  const { live, state, controls, mapRef, reference } = useTopic(["warnings"], district.region);
+  const { live, state, controls, mapRef, reference } = useTopic(
+    ["warnings", "radar"],
+    district.region,
+  );
   const inPlace = t.inPlace(district);
   const warnings = (state.warnings.data ?? []).filter((w) => w.place.district === district.slug);
   return (

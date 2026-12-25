@@ -36,6 +36,23 @@ export const boundariesAttribution = (t: Dictionary) =>
 export const reliefAttribution = (t: Dictionary) =>
   `${t.view3d.relief} <a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">© Mapterhorn</a>`;
 
+/** O RainViewer pede uma ligação junto de qualquer mapa com as imagens dele. */
+export const radarAttribution = (t: Dictionary) =>
+  `${t.map.layers.radar} <a href="https://www.rainviewer.com" target="_blank" rel="noopener">© RainViewer</a>`;
+
+/**
+ * A primeira camada de nomes a seguir à última estrada ou fronteira do mapa
+ * base. A primeira de todas não serve: no estilo escuro, a dos nomes das águas
+ * vem antes das estradas, e as nossas áreas ficavam riscadas por elas.
+ */
+export function firstNameLayer(
+  layers: readonly { id: string; type: string; source?: string }[],
+): string | undefined {
+  // Só as do mapa base: as do site têm outras fontes.
+  const base = layers.filter((l) => l.source === "openmaptiles");
+  return base[base.findLastIndex((l) => l.type !== "symbol") + 1]?.id;
+}
+
 /**
  * Este "text-field" de uma camada do estilo usa o nome em inglês? (Os estilos
  * do OpenFreeMap mostram nomes em inglês; preferimos o nome em português.)

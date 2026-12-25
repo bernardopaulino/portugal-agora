@@ -26,6 +26,7 @@ export const attributions = {
   fogos: { label: "Fonte: Fogos.pt", url: "https://fogos.pt" },
   openMeteo: { label: "Open-Meteo / Copernicus CAMS", url: "https://open-meteo.com" },
   firms: { label: "NASA FIRMS", url: "https://firms.modaps.eosdis.nasa.gov" },
+  rainviewer: { label: "RainViewer", url: "https://www.rainviewer.com" },
   openFreeMap: {
     label: "© OpenFreeMap © OpenMapTiles © OpenStreetMap",
     url: "https://openfreemap.org",

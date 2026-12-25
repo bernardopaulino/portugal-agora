@@ -133,6 +133,31 @@ export function SourcesPt() {
         normal.
       </p>
 
+      <h2 id="radar">Radar de chuva</h2>
+      <p>
+        Fonte:{" "}
+        <a href="https://www.rainviewer.com" rel="noopener">
+          RainViewer
+        </a>
+        , que junta as imagens dos radares meteorológicos de muitos países. Em Portugal são os cinco
+        do IPMA: Arouca, Coruche, Loulé, Porto Santo e Terceira. Mostramos as últimas 2 horas, de 20
+        em 20 minutos. Não há previsão, e cada imagem diz a que horas é.
+      </p>
+      <h3>Como lemos a chuva</h3>
+      <p>
+        O radar mede o eco das gotas, e daí estima-se a intensidade (fórmula de Marshall e Palmer).
+        Usamos os limites da Organização Meteorológica Mundial: fraca, menos de 2,5 mm por hora;
+        moderada, de 2,5 a 10; forte, de 10 a 50; muito forte, 50 ou mais. Dizemos que chove num
+        distrito quando o radar mostra chuva em pelo menos 2% da área dele.
+      </p>
+      <p>
+        <strong>Nem toda a chuva se vê, e nem tudo o que se vê é chuva.</strong> Fica de fora a mais
+        fraca do que 0,3 mm por hora, e longe dos radares, como nas Flores e no Corvo, vê-se pior.
+        As pás das turbinas eólicas aparecem como chuva parada no mesmo sítio: tiramos as manchas
+        pequenas que estão em cima de parques eólicos (posições do OpenStreetMap), por isso um
+        aguaceiro isolado mesmo em cima de um deles também pode não aparecer.
+      </p>
+
       <h2 id="satelite">Deteções de satélite</h2>
       <p>
         Fonte:{" "}
@@ -167,6 +192,14 @@ export function SourcesPt() {
         </a>
         , licença CC BY. Os contornos dos concelhos dos Açores e da Madeira vêm do OpenStreetMap
         (ODbL), simplificados.
+      </p>
+      <p>
+        As freguesias e localidades que a pesquisa encontra vêm do{" "}
+        <a href="https://www.geonames.org" rel="noopener">
+          GeoNames
+        </a>{" "}
+        (licença CC BY 4.0), com nomes corrigidos e alguns sítios acrescentados por nós. Cada uma
+        abre a página do seu concelho.
       </p>
       <h3 id="vista-3d">A vista 3D dos mapas</h3>
       <p>

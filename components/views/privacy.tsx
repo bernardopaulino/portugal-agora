@@ -37,19 +37,16 @@ function Portuguese() {
           Ao desativar as notificações, apagamos esse registo; o mesmo acontece quando o serviço de
           push nos diz que o endereço deixou de existir.
         </li>
-        <li>
-          O que escreve na pesquisa de concelhos fica no seu dispositivo: não é enviado para lado
-          nenhum.
-        </li>
+        <li>O que escreve na pesquisa fica no seu dispositivo: não é enviado para lado nenhum.</li>
         <li>
           Se uma página falhar, o seu navegador envia-nos a mensagem do erro e o endereço da página
           onde aconteceu, para o podermos corrigir. Não juntamos nada sobre si nem sobre o seu
           dispositivo.
         </li>
         <li>
-          Os mapas são carregados do OpenFreeMap e, na vista 3D dos incêndios, o relevo vem da
-          Mapterhorn. Como qualquer servidor, ambos recebem o endereço IP do seu dispositivo para
-          lhe enviar as imagens do mapa.
+          Os mapas são carregados do OpenFreeMap. Na vista 3D dos incêndios, o relevo vem da
+          Mapterhorn; com o radar de chuva aberto, as imagens dele vêm do RainViewer. Como qualquer
+          servidor, recebem o endereço IP do seu dispositivo para lhe enviar as imagens.
         </li>
       </ul>
       <h2>Responsável e contacto</h2>
@@ -95,17 +92,15 @@ function English() {
           notifications are on. Turning notifications off deletes that record; so does the push
           service telling us the address no longer exists.
         </li>
-        <li>
-          What you type in the municipality search stays on your device: it is not sent anywhere.
-        </li>
+        <li>What you type in the search stays on your device: it is not sent anywhere.</li>
         <li>
           If a page fails, your browser sends us the error message and the address of the page where
           it happened, so we can fix it. We add nothing about you or your device.
         </li>
         <li>
-          Maps are loaded from OpenFreeMap and, in the 3D wildfire view, the terrain comes from
-          Mapterhorn. Like any server, both receive your device&apos;s IP address in order to send
-          it the map images.
+          Maps are loaded from OpenFreeMap. In the 3D wildfire view, the terrain comes from
+          Mapterhorn; with the rain radar open, its images come from RainViewer. Like any server,
+          they receive your device&apos;s IP address in order to send it the images.
         </li>
       </ul>
       <h2>Controller and contact</h2>

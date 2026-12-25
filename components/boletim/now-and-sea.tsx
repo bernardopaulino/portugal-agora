@@ -1,6 +1,7 @@
 "use client";
 
-import { Droplets, Thermometer, Umbrella, Wind } from "lucide-react";
+import { ArrowRight, Droplets, Thermometer, Umbrella, Wind } from "lucide-react";
+import Link from "next/link";
 
 import type { District, Region } from "@/data/districts";
 import { useWeather } from "@/lib/hooks/weather";
@@ -40,7 +41,7 @@ export function ObservationCard({
   /** Já dentro de um painel (página do concelho): sem vidro próprio, para não estreitar o texto. */
   inPanel?: boolean;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, path } = useI18n();
   const region = district.region === "acores" ? "acores" : undefined;
   const dir = observation.windDir ? t.compass[observation.windDir] : undefined;
   const rows = [
@@ -98,6 +99,12 @@ export function ObservationCard({
         ))}
       </dl>
       {note ? <p className="text-sm text-stage-ink-2">{note}</p> : null}
+      <Link
+        href={path(`/${district.slug}/avisos#radar`)}
+        className="inline-flex min-h-11 items-center gap-1.5 self-start text-base font-bold"
+      >
+        {t.radar.see} <ArrowRight aria-hidden className="size-4" />
+      </Link>
       <SourceLine result={result} />
     </section>
   );
