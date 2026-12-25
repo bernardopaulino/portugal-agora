@@ -93,17 +93,23 @@ export const en: Dictionary = {
   },
   levelAdjective: { none: "green", yellow: "yellow", orange: "orange", red: "red" },
   search: {
-    open: "Search for a municipality or district",
+    open: "Find a place",
     title: "Find a place",
-    label: "Name of the municipality or district",
-    placeholder: "For example, Sintra",
-    hint: "Type the name of a municipality or a district.",
-    none: "No municipality or district with that name. If you were looking for a parish or a village, try its municipality.",
+    label: "Name of the municipality, parish, town or village",
+    placeholder: "For example, Ericeira",
+    hint: "Type the name of a district, municipality, parish, town or village. Parishes, towns and villages open the page of their municipality.",
+    loading: "Loading the list of towns and villages…",
+    none: "No place with that name. Check the spelling, or search for its municipality.",
+    noneYet:
+      "No municipality or district with that name, and the list of towns and villages could not be loaded. If you are looking for a parish, town or village, type the name of its municipality.",
+    many: (count) => `${count} results. Add the name of the municipality to find yours faster.`,
     results: "Results",
     close: "Close search",
     district: "District",
     region: "Autonomous region",
     concelho: (district) => `Municipality, ${district}`,
+    locality: (concelho, district) =>
+      concelho === district ? concelho : `${concelho}, ${district}`,
   },
   observed: {
     heading: "Weather now",

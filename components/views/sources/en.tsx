@@ -173,6 +173,14 @@ export function SourcesEn() {
         , CC BY licence. The municipality outlines in the Azores and Madeira come from OpenStreetMap
         (ODbL), simplified.
       </p>
+      <p>
+        The parishes, towns and villages that the search finds come from{" "}
+        <a href="https://www.geonames.org" rel="noopener">
+          GeoNames
+        </a>{" "}
+        (CC BY 4.0 licence), with corrected names and a few places added by us. Each one opens the
+        page of its municipality.
+      </p>
       <h3 id="vista-3d">The 3D view of the maps</h3>
       <p>
         The bulletin map shows each district at a height that repeats its warning level (red is the

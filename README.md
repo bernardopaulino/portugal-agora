@@ -81,6 +81,7 @@ WCAG 2.2 AA, verificado com axe em cada build. Letra Atkinson Hyperlegible Next 
 | Mapa base                                  | [OpenFreeMap](https://openfreemap.org), © OpenStreetMap                                                 | —           |
 | Relevo (vista 3D dos incêndios)            | [Mapterhorn](https://mapterhorn.com) (DGT, IGP, Copernicus GLO-30)                                      | —           |
 | Limites de distritos e concelhos           | CAOP 2025, [DGT](https://www.dgterritorio.gov.pt), CC BY; concelhos das ilhas: OpenStreetMap (ODbL)     | estático    |
+| Freguesias e localidades da pesquisa       | [GeoNames](https://www.geonames.org), CC BY 4.0                                                         | estático    |
 
 A página [/fontes](https://portugalagora.pt/fontes) explica cada fonte e como classificamos incêndios, sismos e qualidade do ar.
 
@@ -132,3 +133,4 @@ A licença MIT não cobre os dados geográficos em `public/geo/`:
 
 - Os contornos dos distritos e dos concelhos do continente vêm da CAOP 2025 da [DGT](https://www.dgterritorio.gov.pt) (CC BY 4.0).
 - Os contornos dos concelhos dos Açores e da Madeira, em `public/geo/concelhos.json`, são uma base de dados derivada do OpenStreetMap, © contribuidores do OpenStreetMap, disponibilizada sob a [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/) ([direitos de autor do OpenStreetMap](https://www.openstreetmap.org/copyright)).
+- Os nomes das freguesias e localidades, em `public/geo/localidades.json`, vêm do [GeoNames](https://www.geonames.org) (CC BY 4.0), corrigidos e completados por `scripts/data/build-localities.mjs`.

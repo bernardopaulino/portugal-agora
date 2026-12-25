@@ -5,16 +5,27 @@ import { Dialog } from "@base-ui/react/dialog";
 import { Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import useSWR from "swr";
 
 import { useI18n } from "@/lib/i18n/client";
-import { searchPlaces, type Place } from "@/lib/search/places";
+import { MAX_RESULTS, searchPlaces, type Localities, type Place } from "@/lib/search/places";
 
 import { startNavigationFeedback } from "./navigation-progress";
 
+const fetchLocalities = async (url: string): Promise<Localities> => {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+};
+
 /**
- * A janela da pesquisa: um campo e a lista de concelhos e distritos que vai
- * correspondendo. O primeiro fica logo escolhido, por isso basta escrever e
- * carregar em Enter; as setas mudam de resultado e o Esc fecha.
+ * A janela da pesquisa: um campo e a lista de sítios que vai correspondendo. O
+ * primeiro fica logo escolhido, por isso basta escrever e carregar em Enter; as
+ * setas mudam de resultado e o Esc fecha.
+ *
+ * Os concelhos e distritos já vêm com o código. As freguesias e localidades
+ * são um ficheiro à parte (~70 KB), pedido ao abrir: enquanto não chega, ou se
+ * falhar, a pesquisa funciona com os concelhos.
  */
 export function PlaceSearchDialog({
   open,
@@ -27,7 +38,14 @@ export function PlaceSearchDialog({
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
-  const results = searchPlaces(query, t);
+  const { data: localities, error } = useSWR(
+    open ? "/geo/localidades.json" : null,
+    fetchLocalities,
+    { revalidateOnFocus: false, revalidateIfStale: false, keepPreviousData: true },
+  );
+  const results = searchPlaces(query, t, localities);
+  const none = localities ? t.search.none : error ? t.search.noneYet : t.search.loading;
+  const many = results.length > MAX_RESULTS ? t.search.many(results.length) : null;
 
   const change = (next: boolean) => {
     onOpenChange(next);
@@ -92,7 +110,7 @@ export function PlaceSearchDialog({
               />
             </label>
             <Autocomplete.Status className="text-base text-ink-2">
-              {query.trim() === "" ? t.search.hint : results.length === 0 ? t.search.none : null}
+              {query.trim() === "" ? t.search.hint : results.length === 0 ? none : many}
             </Autocomplete.Status>
             <Autocomplete.List
               aria-label={t.search.results}

@@ -168,6 +168,14 @@ export function SourcesPt() {
         , licença CC BY. Os contornos dos concelhos dos Açores e da Madeira vêm do OpenStreetMap
         (ODbL), simplificados.
       </p>
+      <p>
+        As freguesias e localidades que a pesquisa encontra vêm do{" "}
+        <a href="https://www.geonames.org" rel="noopener">
+          GeoNames
+        </a>{" "}
+        (licença CC BY 4.0), com nomes corrigidos e alguns sítios acrescentados por nós. Cada uma
+        abre a página do seu concelho.
+      </p>
       <h3 id="vista-3d">A vista 3D dos mapas</h3>
       <p>
         O mapa do boletim mostra cada distrito com uma altura que repete o seu nível de aviso (o

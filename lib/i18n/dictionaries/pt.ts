@@ -103,19 +103,28 @@ export const pt = {
     orange: "laranja",
     red: "vermelho",
   } satisfies Record<LevelKey, string>,
-  /** A pesquisa de concelhos e distritos (a lupa do cabeçalho). */
+  /** A pesquisa de sítios pelo nome (a lupa do cabeçalho). */
   search: {
-    open: "Procurar concelho ou distrito",
+    open: "Procurar um sítio",
     title: "Procurar um sítio",
-    label: "Nome do concelho ou do distrito",
-    placeholder: "Por exemplo, Sintra",
-    hint: "Escreva o nome de um concelho ou de um distrito.",
-    none: "Nenhum concelho ou distrito com esse nome. Se procurou uma freguesia ou uma localidade, tente o concelho.",
+    label: "Nome do concelho, da freguesia ou da localidade",
+    placeholder: "Por exemplo, Ericeira",
+    hint: "Escreva o nome de um distrito, concelho, freguesia ou localidade. As freguesias e localidades abrem a página do seu concelho.",
+    loading: "A carregar a lista das localidades…",
+    none: "Nenhum sítio com esse nome. Veja se está bem escrito ou procure pelo concelho.",
+    noneYet:
+      "Nenhum concelho ou distrito com esse nome, e não foi possível carregar a lista das localidades. Se procura uma freguesia ou localidade, escreva o nome do concelho.",
+    /** Quando um nome se repete em muitos concelhos. */
+    many: (count: number) =>
+      `${count} resultados. Junte o nome do concelho para encontrar logo o seu.`,
     results: "Resultados",
     close: "Fechar a pesquisa",
     district: "Distrito",
     region: "Região autónoma",
     concelho: (district: string) => `Concelho, ${district}`,
+    /** Onde fica uma freguesia ou localidade: "Mafra, Lisboa"; "Porto" quando os dois são iguais. */
+    locality: (concelho: string, district: string) =>
+      concelho === district ? concelho : `${concelho}, ${district}`,
   },
   /** Observações da estação do IPMA mais próxima da capital (página do distrito). */
   observed: {

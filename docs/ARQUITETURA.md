@@ -111,7 +111,7 @@ lib/                      lógica sem interface (ver "Camadas")
   cache/                  armazém das fontes no Redis e verificação do Redis para o /api/health
   cron/                   o que corre a cada tick: fontes em atraso, notificações, histórico
   history/ push/          histórico no Redis; deteção de mudanças e envio das notificações
-  search/ errors/         pesquisa de concelhos e distritos; registo dos erros do browser
+  search/ errors/         pesquisa de sítios pelo nome; registo dos erros do browser
   feeds/                  RSS de cada tema
   hooks/                  hooks do browser (estado ao vivo, tempo, previsão do concelho,
                           histórico, WebGL)
@@ -127,7 +127,8 @@ data/                     tabelas estáticas: distritos, concelhos (DICO), locai
                           áreas de aviso das ilhas, sedes e altitudes, tipos de tempo,
                           formas do mapa (alguns gerados por scripts/data/)
 assets/fonts/             letras das imagens de partilha (Barlow Semi Condensed, Atkinson Hyperlegible Next; OFL)
-public/                   sw.js (service worker), geo/ (CAOP 2025, GeoJSON), icons/, fontes/ (logótipos)
+public/                   sw.js (service worker), geo/ (CAOP 2025, GeoJSON; nomes da pesquisa),
+                          icons/, fontes/ (logótipos)
 
 scripts/
   data/                   geradores de data/ e public/geo/ (correr à mão quando muda a CAOP ou o IPMA)
@@ -160,6 +161,14 @@ Todo o texto do site está em `lib/i18n/dictionaries/`: `pt.ts` (a referência),
 ## Regenerar os limites administrativos
 
 Os ficheiros em `public/geo/` foram gerados a partir dos GeoPackages oficiais da CAOP 2025 (DGT), simplificados com `geopandas` (tolerância de 400 m para os distritos, 150 m para as ilhas e 250 m para os concelhos). Quando sair uma nova CAOP, basta repetir o processo com os ficheiros novos e depois correr `node scripts/data/build-map-shapes.mjs`, que gera as formas do mapa do boletim e do logótipo (`data/map-shapes.ts`). Nos Açores, o script aproxima os três grupos de ilhas (encolhe o mar entre eles) para as ilhas caberem maiores na caixa; a mesma conversão é usada para pôr os sismos no sítio certo.
+
+## Regenerar os nomes da pesquisa
+
+`public/geo/localidades.json` tem as freguesias e localidades de cada concelho, do [GeoNames](https://www.geonames.org) (CC BY 4.0). O script deixa de fora os sítios que o GeoNames põe no concelho errado (confirma com os contornos da CAOP) e junta uns quantos que lhe faltam. Quando mudarem as freguesias, descarregar e abrir https://download.geonames.org/export/dump/PT.zip e correr:
+
+```bash
+node scripts/data/build-localities.mjs caminho/para/PT.txt
+```
 
 ## Regenerar o índice do relevo
 

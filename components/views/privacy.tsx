@@ -37,10 +37,7 @@ function Portuguese() {
           Ao desativar as notificações, apagamos esse registo; o mesmo acontece quando o serviço de
           push nos diz que o endereço deixou de existir.
         </li>
-        <li>
-          O que escreve na pesquisa de concelhos fica no seu dispositivo: não é enviado para lado
-          nenhum.
-        </li>
+        <li>O que escreve na pesquisa fica no seu dispositivo: não é enviado para lado nenhum.</li>
         <li>
           Se uma página falhar, o seu navegador envia-nos a mensagem do erro e o endereço da página
           onde aconteceu, para o podermos corrigir. Não juntamos nada sobre si nem sobre o seu
@@ -95,9 +92,7 @@ function English() {
           notifications are on. Turning notifications off deletes that record; so does the push
           service telling us the address no longer exists.
         </li>
-        <li>
-          What you type in the municipality search stays on your device: it is not sent anywhere.
-        </li>
+        <li>What you type in the search stays on your device: it is not sent anywhere.</li>
         <li>
           If a page fails, your browser sends us the error message and the address of the page where
           it happened, so we can fix it. We add nothing about you or your device.

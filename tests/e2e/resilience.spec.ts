@@ -24,9 +24,9 @@ test("sem rede, a página de emergência abre mesmo sem nunca ter sido visitada"
   // Com os estilos e o código: a barra "sem ligação" é o React que a põe.
   await expect(page.getByText("Sem ligação à internet.")).toBeVisible();
   // A pesquisa, que ainda não foi descarregada, não abre, mas também não estraga a página.
-  await page.getByRole("button", { name: "Procurar concelho ou distrito" }).click();
+  await page.getByRole("button", { name: "Procurar um sítio" }).click();
   await expect(
-    page.getByRole("button", { name: "Procurar concelho ou distrito", expanded: false }),
+    page.getByRole("button", { name: "Procurar um sítio", expanded: false }),
   ).toBeVisible();
   await expect(pageTitle(page)).toHaveText("Em caso de emergência");
   await page.goto("/en/emergencia");
