@@ -1,6 +1,6 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
 
-import { BROKEN_STYLE_LAYERS, usesEnglishName } from "@/lib/map/style";
+import { BROKEN_STYLE_LAYERS, firstNameLayer, usesEnglishName } from "@/lib/map/style";
 
 /*
  * Acertos ao estilo base do OpenFreeMap, feitos a cada "style.load".
@@ -34,9 +34,16 @@ export function fillMissingImages(map: MapLibreMap) {
   });
 }
 
-/** A primeira camada de nomes do estilo: as nossas áreas ficam por baixo dela. */
+/** A camada por baixo da qual ficam as nossas áreas: por cima das estradas, por baixo dos nomes. */
 export function firstLabelLayer(map: MapLibreMap): string | undefined {
-  return map.getStyle().layers.find((l) => l.type === "symbol")?.id;
+  return firstNameLayer(map.getStyle().layers);
+}
+
+/** Os nomes das localidades numa cor nossa (no estilo escuro, quase não se leem). */
+export function colorPlaceNames(map: MapLibreMap, color: string) {
+  for (const layer of map.getStyle().layers)
+    if (layer.type === "symbol" && layer.id.startsWith("place_"))
+      map.setPaintProperty(layer.id, "text-color", color);
 }
 
 /** A letra das etiquetas do próprio estilo (o OpenFreeMap só serve as suas). */

@@ -24,6 +24,8 @@ export interface MapPalette {
   /** Pontos do tempo observado e do mar. */
   observed: string;
   sea: string;
+  /** Os nomes das localidades; sem ela, ficam com a cor do mapa base. */
+  placeNames?: string;
   /** Incêndios sem nível (já resolvidos). */
   fireNone: string;
   /** Sombreado do relevo na vista 3D dos incêndios. */

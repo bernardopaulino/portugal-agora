@@ -10,7 +10,7 @@ import { overlayLayers } from "@/lib/map/overlay-layers";
 import type { MapPalette } from "@/lib/map/paint";
 import { layerVisibility } from "@/lib/map/visibility";
 
-import { firstLabelLayer, styleFont } from "./style-setup";
+import { colorPlaceNames, firstLabelLayer, styleFont } from "./style-setup";
 
 interface Options {
   mapRef: RefObject<MapLibreMap | null>;
@@ -42,6 +42,7 @@ export function useOverlays({
   const addOverlays = useEffectEvent(() => {
     const map = mapRef.current;
     if (!map || !styleReadyRef.current) return;
+    if (palette.placeNames) colorPlaceNames(map, palette.placeNames);
     const firstLabel = firstLabelLayer(map);
     const sources: [string, MapCollection][] = [
       ...Object.entries(data),

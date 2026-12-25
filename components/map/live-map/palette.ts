@@ -27,6 +27,7 @@ export const mapPalette: Record<"light" | "dark", MapPalette> = {
     selection: "#7bc4ee",
     observed: "#7bc4ee",
     sea: "#4fb3bf",
+    placeNames: "#b9c6cf",
     fireNone: "#8d9ba3",
     hillshade: { exaggeration: 0.4, shadow: "#000000", highlight: "#3a5168", accent: "#000000" },
   },
