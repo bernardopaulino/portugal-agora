@@ -44,9 +44,9 @@ function Portuguese() {
           dispositivo.
         </li>
         <li>
-          Os mapas são carregados do OpenFreeMap e, na vista 3D dos incêndios, o relevo vem da
-          Mapterhorn. Como qualquer servidor, ambos recebem o endereço IP do seu dispositivo para
-          lhe enviar as imagens do mapa.
+          Os mapas são carregados do OpenFreeMap. Na vista 3D dos incêndios, o relevo vem da
+          Mapterhorn; com o radar de chuva aberto, as imagens dele vêm do RainViewer. Como qualquer
+          servidor, recebem o endereço IP do seu dispositivo para lhe enviar as imagens.
         </li>
       </ul>
       <h2>Responsável e contacto</h2>
@@ -98,9 +98,9 @@ function English() {
           it happened, so we can fix it. We add nothing about you or your device.
         </li>
         <li>
-          Maps are loaded from OpenFreeMap and, in the 3D wildfire view, the terrain comes from
-          Mapterhorn. Like any server, both receive your device&apos;s IP address in order to send
-          it the map images.
+          Maps are loaded from OpenFreeMap. In the 3D wildfire view, the terrain comes from
+          Mapterhorn; with the rain radar open, its images come from RainViewer. Like any server,
+          they receive your device&apos;s IP address in order to send it the images.
         </li>
       </ul>
       <h2>Controller and contact</h2>

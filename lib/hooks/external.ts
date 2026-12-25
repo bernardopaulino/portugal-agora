@@ -88,6 +88,20 @@ export function useResolvedTheme(): "light" | "dark" {
   );
 }
 
+// A parte do endereço a seguir a "#".
+function subscribeHash(listener: () => void) {
+  window.addEventListener("hashchange", listener);
+  return () => window.removeEventListener("hashchange", listener);
+}
+
+export function useHash(): string {
+  return useSyncExternalStore(
+    subscribeHash,
+    () => location.hash.slice(1),
+    () => "",
+  );
+}
+
 // Estado da ligação.
 function subscribeOnline(listener: () => void) {
   window.addEventListener("online", listener);

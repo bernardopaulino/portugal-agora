@@ -20,6 +20,7 @@ const palette: MapPalette = {
   selection: "#selection",
   observed: "#observed",
   sea: "#sea",
+  rain: { 1: "#c1", 2: "#c2", 3: "#c3", 4: "#c4" },
   fireNone: "#fire-none",
   hillshade: { exaggeration: 0.3, shadow: "#shadow", highlight: "#highlight", accent: "#accent" },
 };
@@ -60,6 +61,8 @@ describe("camadas do mapa", () => {
       "risk-extrusion",
       "warnings-fill",
       "warnings-line",
+      "radar-fill",
+      "radar-line",
       "selected-concelho",
       "selected-district",
       "air-circle",
@@ -78,12 +81,14 @@ describe("camadas do mapa", () => {
       "risk-extrusion",
       "warnings-fill",
       "warnings-line",
+      "radar-fill",
+      "radar-line",
     ]);
   });
 
   it("numa página de distrito: véu sobre o resto do país e os concelhos dele", () => {
     const layers = overlayLayers(palette, { focus: "porto" }).map((o) => o.layer.id);
-    expect(layers.slice(5, 9)).toEqual([
+    expect(layers.slice(7, 11)).toEqual([
       "focus-mask",
       "concelho-fill",
       "concelho-lines",

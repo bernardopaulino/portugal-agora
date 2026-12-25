@@ -53,6 +53,14 @@ Quem avisa:
    - alerta por email, também quando recupera.
 2. **O GitHub Actions** (`sources.yml`), como reforço: abre uma issue com a etiqueta `fonte-em-baixo` ao fim de duas falhas com 10 min de intervalo, e fecha-a quando tudo volta ao normal. O cron pede de 15 em 15 min, mas o GitHub adia muito os agendamentos: em dezembro de 2026 correu de 4 em 4 a 8 em 8 horas. Sozinho, não chega.
 
+## Radar de chuva (RainViewer)
+
+- **Condições.** A API gratuita é para projetos pessoais, educativos e comunitários pequenos, sem garantia de funcionar sempre, e pede uma ligação ao RainViewer junto do mapa (está nos créditos do mapa e por baixo dele). Se o site deixar de caber nisto, é preciso falar com eles.
+- **Limite: 100 pedidos por minuto por endereço.** Cada pessoa pede as suas imagens: 2 a 4 ao abrir o radar e 14 a 28 para ver as 2 horas (medido de 360 a 2560 px de largura). O servidor faz no máximo 5 pedidos de 3 em 3 min, e só quando alguém tem o radar aberto.
+- **Redis:** no máximo ~2 mil comandos por dia, com o radar sempre aberto em algum lado.
+- **Não conta para o `/api/health/sources`:** é um extra. Quando falha, a página diz.
+- **Se as cores mudarem**, a leitura falha de propósito (`Cor desconhecida no radar` nos logs) em vez de mostrar chuva errada: a tabela está em `lib/radar/scale.ts`.
+
 ## Erros no browser
 
 Quando uma página falha a desenhar-se (`app/[lang]/error.tsx`, `app/global-error.tsx`), o browser envia a `/api/client-error` a mensagem, o caminho da página (sem a parte da pesquisa) e o `digest` do Next, e mais nada. Veem-se nos logs da Vercel, procurando `[erro no browser]`. O pedido é público: só aceita esses três campos, curtos e vindos do próprio site, e no máximo 20 por minuto em cada instância.

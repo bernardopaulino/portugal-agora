@@ -95,7 +95,11 @@ export function TopicLayout({
                 {district ? t.sections.mapOf(district) : t.sections.map}
               </h2>
               <p className="max-w-[70ch] text-base text-ink-2">
-                {district ? t.sections.mapIntroDistrict(t.inPlace(district)) : t.sections.mapIntro}
+                {controls.layer === "radar"
+                  ? t.radar.intro
+                  : district
+                    ? t.sections.mapIntroDistrict(t.inPlace(district))
+                    : t.sections.mapIntro}
               </p>
             </div>
             {/* Para quem navega com o teclado ou leitor de ecrã: a lista sem passar pelo mapa. */}
@@ -132,7 +136,8 @@ export function TopicLayout({
 }
 
 /**
- * `views`: as camadas que o mapa da página pode mostrar; abre na primeira.
+ * `views`: as camadas que o mapa da página pode mostrar; abre na primeira (ou
+ * na que o endereço pedir: "/avisos#radar").
  * As páginas não levam dados no HTML (para serem estáticas e não gastarem
  * "ISR writes" da Vercel): `live` é null até o /api/state responder, e é
  * ele que vai para o TopicLayout, que até lá só mostra o cabeçalho. `state`
@@ -142,7 +147,7 @@ export function TopicLayout({
 export function useTopic(views: LayerId[], region?: Region) {
   const live = useLiveState();
   const state = live ?? PENDING_STATE;
-  const { map, mapRef } = useMapControls(views[0]!, region);
+  const { map, mapRef } = useMapControls(views, region);
   return {
     live,
     state,
@@ -154,7 +159,12 @@ export function useTopic(views: LayerId[], region?: Region) {
 
 export function WarningsView() {
   const { t } = useI18n();
-  const { live, state, controls, mapRef, reference } = useTopic(["warnings", "observed", "sea"]);
+  const { live, state, controls, mapRef, reference } = useTopic([
+    "warnings",
+    "radar",
+    "observed",
+    "sea",
+  ]);
   return (
     <TopicLayout
       title={t.pages.warningsTitle}

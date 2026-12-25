@@ -3,7 +3,7 @@ import "server-only";
 import { z } from "zod";
 
 import { env } from "@/lib/config/env";
-import { fetchJsonIfChanged, SourceError, type Validators } from "@/lib/http/fetch-json";
+import { fetchJson, fetchJsonIfChanged, SourceError, type Validators } from "@/lib/http/fetch-json";
 
 import { FOGOS_ACTIVE_URL, fogosSchema, normalizeFires } from "./fogos";
 import { firmsSchema, firmsUrls, normalizeHotspots, type Hotspot } from "./nasa-firms";
@@ -56,6 +56,14 @@ import {
   normalizeWarnings,
 } from "./ipma-warnings";
 import { normalizeAirQuality, openMeteoAqSchema, openMeteoAqUrl } from "./openmeteo-aq";
+import {
+  dropOldFrames,
+  normalizeFrames,
+  rainIn,
+  RAINVIEWER_URL,
+  rainviewerSchema,
+  type Radar,
+} from "./rainviewer";
 import type {
   AirQualityReading,
   EarthquakeEvent,
@@ -371,5 +379,31 @@ export const hotspotsSource: SourceDef<Hotspot[]> = {
       normalize: (files: unknown[]) => normalizeHotspots(files as string[], new Date()),
     });
     return group.fetch(validators);
+  },
+};
+
+/**
+ * Radar de chuva (RainViewer): as imagens das últimas 2 horas e onde chove na
+ * mais recente. Só se pede com o radar aberto; há uma imagem nova de 10 em 10
+ * min. A lista não traz validadores: a hora da imagem mais recente faz de
+ * Last-Modified, para só ler as imagens (4 mosaicos) quando há uma nova.
+ */
+export const radarSource: SourceDef<Radar> = {
+  id: "rainviewer",
+  key: "rainviewer",
+  every: 180,
+  staleAfterMinutes: 10,
+  prune: dropOldFrames,
+  async fetch(validators) {
+    const raw = await fetchJson(RAINVIEWER_URL, { schema: rainviewerSchema });
+    const frames = normalizeFrames(raw);
+    const newest = frames.at(-1)!;
+    const lastModified = new Date(newest.time).toUTCString();
+    if (validators?.[RAINVIEWER_URL]?.lastModified === lastModified) return { notModified: true };
+    return {
+      notModified: false,
+      data: { frames, rain: await rainIn(newest) },
+      validators: { [RAINVIEWER_URL]: { lastModified } },
+    };
   },
 };

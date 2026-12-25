@@ -6,6 +6,7 @@ import Link from "next/link";
 import { SeverityBadge } from "@/components/status/severity";
 import { concelhoForDico, type Concelho } from "@/data/concelhos";
 import { getDistrict, type District } from "@/data/districts";
+import { useRadar } from "@/lib/hooks/radar";
 import { useWeather } from "@/lib/hooks/weather";
 import { useI18n } from "@/lib/i18n/client";
 import { observationSummary, seaRange } from "@/lib/map/labels";
@@ -14,6 +15,7 @@ import type { Selection } from "@/lib/selection";
 import { fireRiskLabels } from "@/lib/sources/labels";
 import type { StationObservation } from "@/lib/sources/ipma-observations";
 import type { SeaSpot } from "@/lib/sources/ipma-sea";
+import type { Radar } from "@/lib/sources/rainviewer";
 import type { EarthquakeEvent, FireEvent } from "@/lib/sources/types";
 import type { CountryState } from "@/lib/state/aggregate";
 import { districtShownLevel } from "@/lib/state/levels";
@@ -25,9 +27,11 @@ import {
   formatWeekday,
 } from "@/lib/time/format";
 
+import { DistrictRainText } from "./radar-panel";
+
 /**
- * O cartão do que está selecionado no mapa, por cima dele: o tempo ou o mar
- * do distrito (nessas camadas), os avisos do distrito, o risco do concelho,
+ * O cartão do que está selecionado no mapa, por cima dele: o tempo, o mar ou a
+ * chuva no distrito (nessas camadas), os avisos do distrito, o risco do concelho,
  * ou o incêndio ou sismo. Nada, se não houver o que mostrar.
  */
 export function MapDetail({
@@ -43,6 +47,7 @@ export function MapDetail({
 }) {
   const { t } = useI18n();
   const weather = useWeather(layer === "observed" || layer === "sea");
+  const radar = useRadar(layer === "radar")?.data;
   let body: React.ReactNode = null;
 
   if (selection.type === "district") {
@@ -51,10 +56,11 @@ export function MapDetail({
     const spots = weather?.sea.data?.[selection.slug];
     if (layer === "observed" && observation) body = <Observed d={d} observation={observation} />;
     else if (layer === "sea" && spots?.length) body = <Sea d={d} spots={spots} />;
+    else if (layer === "radar" && radar?.rain) body = <Rain d={d} radar={radar} />;
     else body = <DistrictWarnings d={d} slug={selection.slug} state={state} />;
   } else if (selection.type === "concelho") {
     const c = concelhoForDico(selection.dico);
-    body = c ? <ConcelhoRisk c={c} state={state} /> : null;
+    body = c ? <ConcelhoRisk c={c} state={state} showRisk={layer !== "radar"} /> : null;
   } else {
     const reference = new Date(state.generatedAt);
     const fire = state.fires.data?.find((f) => f.id === selection.id);
@@ -142,6 +148,16 @@ function Sea({ d, spots }: { d: District | undefined; spots: SeaSpot[] }) {
   );
 }
 
+function Rain({ d, radar }: { d: District | undefined; radar: Radar }) {
+  return (
+    <>
+      <DistrictName d={d} />
+      <p className="text-base">{d ? <DistrictRainText radar={radar} slug={d.slug} /> : null}</p>
+      <DistrictLink d={d} />
+    </>
+  );
+}
+
 function DistrictWarnings({
   d,
   slug,
@@ -176,7 +192,16 @@ function DistrictWarnings({
   );
 }
 
-function ConcelhoRisk({ c, state }: { c: Concelho; state: CountryState }) {
+function ConcelhoRisk({
+  c,
+  state,
+  showRisk,
+}: {
+  c: Concelho;
+  state: CountryState;
+  /** Com o radar à vista, o risco de incêndio não vem a propósito. */
+  showRisk: boolean;
+}) {
   const { t, path } = useI18n();
   const risk = state.fireRisk.data;
   const level = (day: "today" | "tomorrow") => risk?.[day].byDico[c.dico] ?? 0;
@@ -184,7 +209,7 @@ function ConcelhoRisk({ c, state }: { c: Concelho; state: CountryState }) {
   return (
     <>
       <p className="text-lg font-extrabold">{t.concelhoName(c.dico, c.name)}</p>
-      {level("today") || level("tomorrow") ? (
+      {showRisk && (level("today") || level("tomorrow")) ? (
         <p className="text-base">
           {t.concelho.riskTitle}: {t.lists.today.toLowerCase()}{" "}
           {label(level("today")).toLowerCase()}, {t.lists.tomorrow.toLowerCase()}{" "}

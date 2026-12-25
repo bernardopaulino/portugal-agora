@@ -544,6 +544,7 @@ export const en: Dictionary = {
       quakes: "Earthquakes",
       risk: "Wildfire risk",
       air: "Air quality",
+      radar: "Rain radar",
       observed: "Weather now",
       sea: "Sea",
     },
@@ -578,6 +579,7 @@ export const en: Dictionary = {
       quakes: "See earthquakes across the country",
       risk: "See wildfire risk across the country",
       air: "See air quality across the country",
+      radar: "See warnings and radar across the country",
       observed: "See the weather across the country",
       sea: "See the sea across the country",
     },
@@ -600,6 +602,34 @@ export const en: Dictionary = {
     twoFingers: "Use two fingers to move the map",
     ariaLabel: "Interactive map. The same information is in the lists on this page.",
     boundaries: "Boundaries",
+  },
+  radar: {
+    image: (time) => `Image from ${time}`,
+    play: "Play the last 2 hours",
+    stop: "Stop",
+    slider: "Time of the radar image",
+    see: "See the rain on the radar",
+    intro: "Where it rained in the last 2 hours, as seen by weather radars.",
+    loading: "Loading the radar…",
+    loadingImage: "loading…",
+    down: "The rain radar is not available right now. Try again in a while.",
+    partial: "incomplete: some rain may be missing from the map",
+    levels: { 1: "Light", 2: "Moderate", 3: "Heavy", 4: "Very heavy" },
+    where: (time) => `At ${time}, the radar shows rain over land:`,
+    nowhere: (time) => `At ${time}, the radar shows no rain over land, or only isolated showers.`,
+    noSummary: "We could not put into words where it is raining in this image.",
+    district: (time, level, share, islands) => {
+      const place = islands ? "the region" : "the district";
+      const part =
+        share >= 0.95
+          ? `almost all of ${place}`
+          : `${share < 0.15 ? "a small part" : `about ${Math.round(share * 10) * 10}%`} of ${place}`;
+      const strongest = { 1: "", 2: "moderate", 3: "heavy", 4: "very heavy" }[level];
+      return `At ${time}, the radar shows ${strongest ? "" : "light "}rain in ${part}${strongest ? `, ${strongest} where it is most intense` : ""}.`;
+    },
+    districtNone: (time, inPlace) =>
+      `At ${time}, the radar shows no rain ${inPlace}, or only isolated showers.`,
+    note: "It shows rain that has already fallen; it is not a forecast. It is an estimate: it can miss very light rain and show echoes that are not rain (those from wind farms are removed).",
   },
   home: {
     myConcelho: "Your municipality:",

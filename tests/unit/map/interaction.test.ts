@@ -3,7 +3,13 @@ import { describe, expect, it } from "vitest";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { cubicInOut, cubicOut, ENTRY_MS, view3dTiming } from "@/lib/map/camera";
 import { clickableLayers, selectionFromFeature } from "@/lib/map/picking";
-import { boundariesAttribution, firstNameLayer, mapLocale, usesEnglishName } from "@/lib/map/style";
+import {
+  boundariesAttribution,
+  firstNameLayer,
+  mapLocale,
+  radarAttribution,
+  usesEnglishName,
+} from "@/lib/map/style";
 import { layerVisibility, mapLayersOf } from "@/lib/map/visibility";
 
 const point = { type: "Point" as const, coordinates: [-9.1, 38.7] };
@@ -55,16 +61,20 @@ describe("visibilidade das camadas", () => {
       .map(([id]) => id);
 
   it("só as da camada mostrada; a extrusão do risco só em 3D", () => {
-    expect(visible("fires", false)).toEqual(["fires-halo", "fires-circle"]);
-    expect(visible("fires", true)).toEqual(["fires-halo", "fires-circle"]);
-    expect(visible("risk", false)).toEqual(["risk-fill", "risk-line"]);
-    expect(visible("risk", true)).toEqual(["risk-extrusion"]);
+    expect(visible("fires", false)).toEqual(["fires-halo", "fires-circle", "focus-mask"]);
+    expect(visible("fires", true)).toEqual(["fires-halo", "fires-circle", "focus-mask"]);
+    expect(visible("risk", false)).toEqual(["risk-fill", "risk-line", "focus-mask"]);
+    expect(visible("risk", true)).toEqual(["risk-extrusion", "focus-mask"]);
   });
 
   it("todas as camadas recebem um valor", () => {
-    expect(layerVisibility("warnings", false)).toHaveLength(
-      Object.values(mapLayersOf).flat().length,
-    );
+    const layers = layerVisibility("warnings", false).map(([id]) => id);
+    expect(layers).toEqual([...Object.values(mapLayersOf).flat(), "focus-mask"]);
+  });
+
+  it("no radar, o resto do país não fica esbatido: vê-se a chuva a chegar ao distrito", () => {
+    expect(visible("radar", false)).toEqual(["radar-fill", "radar-line"]);
+    expect(visible("warnings", false)).toEqual(["warnings-fill", "warnings-line", "focus-mask"]);
   });
 });
 
@@ -90,6 +100,8 @@ describe("estilo base", () => {
   it("controlos e créditos no idioma da página", () => {
     expect(mapLocale(t)["NavigationControl.ZoomIn"]).toBe(t.map.zoomIn);
     expect(boundariesAttribution(t)).toContain("CAOP 2025");
+    // Condição do RainViewer: uma ligação para eles junto do mapa.
+    expect(radarAttribution(t)).toContain('href="https://www.rainviewer.com"');
   });
 
   it("as nossas áreas ficam por cima das estradas e por baixo dos nomes das terras", () => {

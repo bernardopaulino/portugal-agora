@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 import { pageRedirects, pageRewrites } from "./lib/page-rules";
+import { RADAR_ORIGIN } from "./lib/radar/tiles";
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -10,7 +11,8 @@ const isDev = process.env.NODE_ENV !== "production";
  * MapLibre). Os dados das APIs externas passam sempre pelo servidor,
  * por isso o browser só fala com 'self' e com os servidores de tiles.
  * A Mapterhorn dá o relevo da vista 3D dos incêndios (tiles WebP pedidos
- * pelo MapLibre com fetch e descodificados como imagem). Sem
+ * pelo MapLibre com fetch e descodificados como imagem), e o RainViewer as
+ * imagens do radar de chuva (pedidas com fetch e lidas por nós). Sem
  * 'wasm-unsafe-eval': o three é usado sem descodificadores em WebAssembly.
  */
 const RELIEF_ORIGIN = "https://tiles.mapterhorn.com";
@@ -20,7 +22,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: https://tiles.openfreemap.org ${RELIEF_ORIGIN}`,
   "font-src 'self'",
-  `connect-src 'self' https://tiles.openfreemap.org ${RELIEF_ORIGIN}`,
+  `connect-src 'self' https://tiles.openfreemap.org ${RELIEF_ORIGIN} ${RADAR_ORIGIN}`,
   "worker-src 'self' blob:",
   "frame-ancestors 'none'",
   "base-uri 'self'",

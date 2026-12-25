@@ -5,8 +5,10 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { setWorkerUrl } from "maplibre-gl";
 import { useMemo } from "react";
 
+import { registerRadarProtocol } from "@/components/map/radar-tiles";
 import { registerReliefProtocol } from "@/components/map/relief";
 import type { Region } from "@/data/districts";
+import type { RadarView } from "@/lib/hooks/radar";
 import { useWeather } from "@/lib/hooks/weather";
 import { useI18n } from "@/lib/i18n/client";
 import type { LayerId, RiskDay } from "@/lib/map/layers";
@@ -19,6 +21,7 @@ import { useBoundaries } from "./use-boundaries";
 import { useFraming } from "./use-framing";
 import { useMapInstance } from "./use-map-instance";
 import { useOverlays } from "./use-overlays";
+import { useRadarLayers } from "./use-radar";
 import { useView3d } from "./use-view-3d";
 
 // O worker do MapLibre v6 é servido a partir de public/maplibre/ (ver scripts/install/copy-maplibre-worker.mjs).
@@ -26,6 +29,8 @@ setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
 
 // O relevo da vista 3D dos incêndios vem por um protocolo próprio (ver relief.ts).
 registerReliefProtocol();
+// E as imagens do radar de chuva também (ver radar-tiles.ts).
+registerRadarProtocol();
 
 /**
  * O mapa MapLibre das páginas de tema. Cada parte vive no seu hook, pela
@@ -43,6 +48,7 @@ export default function LiveMap({
   focus,
   region,
   view3d = false,
+  radar,
   onWebglLost,
 }: {
   state: CountryState;
@@ -64,6 +70,8 @@ export default function LiveMap({
    * inclina e a rotação (com o compasso) só fica ligada nesta vista.
    */
   view3d?: boolean;
+  /** Com a camada do radar: que imagens carregar e qual mostrar. */
+  radar?: RadarView;
   /** O contexto WebGL perdeu-se: a vista 3D deixa de estar disponível. */
   onWebglLost?: () => void;
 }) {
@@ -82,6 +90,7 @@ export default function LiveMap({
 
   const shared = { mapRef, styleReadyRef, styleVersion };
   useOverlays({ ...shared, data, palette, focus, layer, view3d });
+  useRadarLayers({ ...shared, theme, radar });
   useView3d({ ...shared, containerRef, navRef, cameraRef, view3d, layer, palette, t });
   useFraming({ ...shared, cameraRef, selection, region, focus, districtGeo, concelhoGeo });
 

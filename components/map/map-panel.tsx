@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useCallback, useState } from "react";
 
 import type { Region } from "@/data/districts";
+import { useRadar, useRadarPlayer } from "@/lib/hooks/radar";
 import { useWebGL } from "@/lib/hooks/webgl";
 import { useI18n } from "@/lib/i18n/client";
 import { layerTopic, type LayerId, type RiskDay } from "@/lib/map/layers";
@@ -19,6 +20,7 @@ import { MapControls } from "./map-controls";
 import { MapDetail } from "./map-detail";
 import { MapLegend } from "./map-legend";
 import { preloaded } from "./preload";
+import { RadarPanel } from "./radar-panel";
 
 const LiveMap = dynamic(() => import("./live-map"), {
   ssr: false,
@@ -93,6 +95,9 @@ export function MapPanel({
   const can3d = webgl && !lost;
   const active3d = view === "3d" && can3d ? mode3d : null;
   const quakes = (state.earthquakes.data ?? []).filter((q) => !focus || q.place.district === focus);
+  const showRadar = layer === "radar";
+  const radar = useRadar(showRadar);
+  const player = useRadarPlayer(radar?.data?.frames);
   const onWebglLost = useCallback(() => {
     setLost(true);
     setView("map");
@@ -139,6 +144,7 @@ export function MapPanel({
               region={shownRegion}
               focus={focus}
               view3d={active3d !== null}
+              radar={showRadar ? player.view : undefined}
               onWebglLost={onWebglLost}
             />
           )}
@@ -147,13 +153,22 @@ export function MapPanel({
           <MapDetail state={state} selection={selection} layer={layer} onClose={onClearSelection} />
         ) : null}
       </div>
-      <MapLegend
-        layer={layer}
-        region={shownRegion}
-        mode3d={active3d}
-        quakes={quakes}
-        focus={focus}
-      />
+      {showRadar ? (
+        <RadarPanel
+          result={radar}
+          player={webgl ? player : null}
+          region={shownRegion}
+          focus={focus}
+        />
+      ) : (
+        <MapLegend
+          layer={layer}
+          region={shownRegion}
+          mode3d={active3d}
+          quakes={quakes}
+          focus={focus}
+        />
+      )}
       {focus ? (
         <Link
           href={path(layerTopic[layer])}

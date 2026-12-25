@@ -75,7 +75,10 @@ function Notes3d({
   );
 }
 
-/** Legenda só da camada mostrada, com as cores que o mapa usa nessa camada. */
+/**
+ * Legenda só da camada mostrada, com as cores que o mapa usa nessa camada. A
+ * do radar está com os comandos dele (radar-panel.tsx).
+ */
 export function MapLegend({
   layer,
   region,
@@ -83,7 +86,7 @@ export function MapLegend({
   quakes,
   focus,
 }: {
-  layer: LayerId;
+  layer: Exclude<LayerId, "radar">;
   region: Region;
   /** A vista 3D mostrada, se for o caso. */
   mode3d: Mode3d | null;

@@ -11,6 +11,7 @@ export const clickableLayers = [
   "sea-circle",
   "sea-label",
   "warnings-fill",
+  "radar-fill",
   "risk-fill",
   "risk-extrusion",
   "concelho-fill",

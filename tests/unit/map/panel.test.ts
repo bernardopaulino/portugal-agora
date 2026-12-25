@@ -11,12 +11,14 @@ describe("painel do mapa", () => {
     expect(mode3dFor("risk", false)).toBeNull();
     expect(mode3dFor("warnings", true)).toBeNull();
     expect(mode3dFor("air", true)).toBeNull();
+    expect(mode3dFor("radar", true)).toBeNull();
   });
 
   it("as zonas com dados de cada camada", () => {
     expect(zonesFor("risk")).toEqual(["continente"]);
     expect(zonesFor("fires")).toEqual(["continente", "madeira"]);
     expect(zonesFor("quakes")).toEqual(["continente", "acores", "madeira"]);
+    expect(zonesFor("radar")).toEqual(["continente", "acores", "madeira"]);
   });
 
   it("sismos fora do bloco e sem profundidade", () => {

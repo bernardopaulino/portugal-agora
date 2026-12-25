@@ -36,6 +36,10 @@ export const boundariesAttribution = (t: Dictionary) =>
 export const reliefAttribution = (t: Dictionary) =>
   `${t.view3d.relief} <a href="https://mapterhorn.com/attribution" target="_blank" rel="noopener">© Mapterhorn</a>`;
 
+/** O RainViewer pede uma ligação junto de qualquer mapa com as imagens dele. */
+export const radarAttribution = (t: Dictionary) =>
+  `${t.map.layers.radar} <a href="https://www.rainviewer.com" target="_blank" rel="noopener">© RainViewer</a>`;
+
 /**
  * A primeira camada de nomes a seguir à última estrada ou fronteira do mapa
  * base. A primeira de todas não serve: no estilo escuro, a dos nomes das águas

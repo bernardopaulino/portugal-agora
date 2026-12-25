@@ -1,6 +1,7 @@
 import { ipmaAreaLabel, type District } from "@/data/districts";
 import { zonePhrase, zonePhrases } from "@/data/warning-areas";
 import type { Locale } from "@/lib/i18n/locales";
+import type { RainLevel } from "@/lib/radar/scale";
 
 import { joinWith, ofPlace, plural, ptCapital, ptInArea } from "./grammar";
 
@@ -586,6 +587,7 @@ export const pt = {
       quakes: "Sismos",
       risk: "Risco de incêndio",
       air: "Qualidade do ar",
+      radar: "Radar de chuva",
       observed: "Tempo agora",
       sea: "Mar",
     },
@@ -621,6 +623,7 @@ export const pt = {
       quakes: "Ver os sismos em todo o país",
       risk: "Ver o risco de incêndio em todo o país",
       air: "Ver a qualidade do ar em todo o país",
+      radar: "Ver os avisos e o radar em todo o país",
       observed: "Ver o tempo em todo o país",
       sea: "Ver o mar em todo o país",
     },
@@ -643,6 +646,38 @@ export const pt = {
     twoFingers: "Use dois dedos para mover o mapa",
     ariaLabel: "Mapa interativo. A mesma informação está nas listas desta página.",
     boundaries: "Limites",
+  },
+  /** O radar de chuva, por baixo do mapa dos avisos. */
+  radar: {
+    image: (time: string) => `Imagem das ${time}`,
+    play: "Ver as últimas 2 horas",
+    stop: "Parar",
+    slider: "Hora da imagem do radar",
+    see: "Ver a chuva no radar",
+    intro: "Onde choveu nas últimas 2 horas, visto pelos radares meteorológicos.",
+    loading: "A carregar o radar…",
+    loadingImage: "a carregar…",
+    down: "O radar de chuva não está disponível de momento. Tente daqui a pouco.",
+    partial: "incompleta: pode faltar chuva no mapa",
+    levels: { 1: "Fraca", 2: "Moderada", 3: "Forte", 4: "Muito forte" } as Record<
+      RainLevel,
+      string
+    >,
+    where: (time: string) => `Às ${time}, o radar mostra chuva em terra:`,
+    nowhere: (time: string) =>
+      `Às ${time}, o radar não mostra chuva em terra, ou só aguaceiros isolados.`,
+    noSummary: "Não foi possível dizer em palavras onde chove nesta imagem.",
+    district: (time: string, level: RainLevel, share: number, islands: boolean) => {
+      const part =
+        share >= 0.95
+          ? `em quase ${islands ? "toda a região" : "todo o distrito"}`
+          : `${share < 0.15 ? "numa pequena parte" : `em cerca de ${Math.round(share * 10) * 10}%`} ${islands ? "da região" : "do distrito"}`;
+      const strongest = { 1: "", 2: "moderada", 3: "forte", 4: "muito forte" }[level];
+      return `Às ${time}, o radar mostra chuva ${strongest ? "" : "fraca "}${part}${strongest ? `, ${strongest} nos pontos mais intensos` : ""}.`;
+    },
+    districtNone: (time: string, inPlace: string) =>
+      `Às ${time}, o radar não mostra chuva ${inPlace}, ou só aguaceiros isolados.`,
+    note: "Mostra a chuva que já caiu, não é uma previsão. É uma estimativa: pode falhar chuva muito fraca e mostrar ecos que não são chuva (os dos parques eólicos são retirados).",
   },
   /** A página inicial imersiva: o país em 3D e um painel por tema, ao longo do scroll. */
   home: {

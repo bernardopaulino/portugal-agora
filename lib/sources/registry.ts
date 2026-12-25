@@ -16,6 +16,7 @@ import {
   hotspotsSource,
   precipSource,
   observationsSource,
+  radarSource,
   seaSource,
   uvSource,
   warningsSource,
@@ -37,6 +38,7 @@ export const sourceNames: Record<SourceId, string> = {
   "ipma-precip": "IPMA",
   "ipma-pdsi": "IPMA",
   "nasa-firms": "NASA FIRMS",
+  rainviewer: "RainViewer",
 };
 
 /*
@@ -242,6 +244,7 @@ export const getSea = (refresh?: RefreshMode) => one(seaSource, refresh);
 export const getForecast = (globalIdLocal: number) => one(forecastSource(globalIdLocal));
 export const getPrecip = () => one(precipSource);
 export const getHotspots = () => one(hotspotsSource);
+export const getRadar = () => one(radarSource);
 export const getDrought = (dico: string, point: [number, number]) =>
   one(droughtSource(dico, point));
 export const getLocalForecast = (globalIdLocal: number) => one(localForecastSource(globalIdLocal));
