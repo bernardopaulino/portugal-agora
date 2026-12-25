@@ -17,6 +17,19 @@ test("página de fontes explica os níveis", async ({ page }) => {
   await expectAccessible(page);
 });
 
+test("uma ligação para um ponto das fontes não o esconde atrás do cabeçalho", async ({ page }) => {
+  for (const id of ["niveis", "radar"]) {
+    await page.goto(`/fontes#${id}`);
+    await expect(async () => {
+      const header = (await page.getByRole("banner").boundingBox())!;
+      const title = (await page.locator(`#${id}`).boundingBox())!;
+      expect(title.y).toBeGreaterThanOrEqual(header.y + header.height);
+      // E parou nele, em vez de ficar no topo da página.
+      expect(title.y).toBeLessThan(200);
+    }).toPass({ timeout: 5000 });
+  }
+});
+
 test("endereço inexistente devolve 404", async ({ page }) => {
   for (const path of ["/distrito-que-nao-existe", "/distrito-que-nao-existe/avisos"]) {
     const response = await page.goto(path);
