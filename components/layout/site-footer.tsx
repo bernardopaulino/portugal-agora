@@ -23,6 +23,8 @@ export function SiteFooter() {
               attributions.fogos,
               attributions.openMeteo,
               attributions.firms,
+              attributions.rainviewer,
+              attributions.snirh,
               attributions.dgt,
             ].map((s, i, all) => (
               <span key={s.url}>

@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { fireDataRegions, regionalCivilProtection, type District } from "@/data/districts";
 import { useI18n } from "@/lib/i18n/client";
+import { riversOfDistrict } from "@/lib/rivers/sites";
 import { districtFireRisk } from "@/lib/state/district";
 
 import { AirAndUv } from "@/components/cards/air-uv";
@@ -14,6 +15,7 @@ import { WarningsHistorySection } from "@/components/history/history-sections";
 import { DistrictYearSection } from "@/components/history/year-history";
 import { PushSection } from "@/components/push/push-toggle";
 import { QuakeList } from "@/components/cards/quake-list";
+import { RiversSection } from "@/components/cards/rivers";
 import { RiskTable } from "@/components/cards/risk-table";
 import { WarningGroups } from "@/components/cards/warning-groups";
 import { EmptyState, Section } from "@/components/status/section";
@@ -59,6 +61,7 @@ export function DistrictWarningsView({ district }: Props) {
         )}
         <FeedLink topic="avisos" district={district} />
       </Section>
+      <RiversSection sites={riversOfDistrict(district.slug)} />
       <WarningsHistorySection slugs={[district.slug]} />
       <DistrictYearSection slug={district.slug} />
       <PushSection district={district} />

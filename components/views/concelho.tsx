@@ -7,6 +7,7 @@ import { useConcelhoForecast } from "@/lib/hooks/concelho-forecast";
 import { useLiveState } from "@/lib/hooks/live-state";
 import { useWeather } from "@/lib/hooks/weather";
 import { useI18n } from "@/lib/i18n/client";
+import { riversOfConcelho } from "@/lib/rivers/sites";
 import {
   concelhoNearby,
   concelhoTiles,
@@ -23,6 +24,7 @@ import { RainAndDrought } from "@/components/cards/rain-drought";
 import { FireList } from "@/components/cards/fire-list";
 import { QuakeList } from "@/components/cards/quake-list";
 import { RiskTable } from "@/components/cards/risk-table";
+import { RiversSection } from "@/components/cards/rivers";
 import { WarningGroups } from "@/components/cards/warning-groups";
 import { ConcelhoMap } from "@/components/concelho/map";
 import { ConcelhoSummary } from "@/components/concelho/summary";
@@ -37,10 +39,11 @@ import { EmptyState, Section } from "@/components/status/section";
  * limite de "ISR writes" da Vercel.
  *
  * Por ordem: um resumo num relance (um mosaico por tema) ao lado do mapa;
- * o tempo (agora e o ar, as próximas horas, os próximos dias); os avisos e o
- * risco de incêndio; os incêndios e sismos perto, só quando há alguma coisa
- * (incluem os concelhos vizinhos: um incêndio na fronteira também importa);
- * no fim a chuva, a seca e o mar. Cada linha tem dois cartões da mesma altura.
+ * o tempo (agora e o ar, as próximas horas, os próximos dias); os avisos, o
+ * risco de incêndio e o rio, se lá passar um; os incêndios e sismos perto, só
+ * quando há alguma coisa (incluem os concelhos vizinhos: um incêndio na
+ * fronteira também importa); no fim a chuva, a seca e o mar. Cada linha tem
+ * dois cartões da mesma altura.
  */
 
 export function ConcelhoView({ concelho, district }: { concelho: Concelho; district: District }) {
@@ -173,6 +176,7 @@ export function ConcelhoView({ concelho, district }: { concelho: Concelho; distr
             )}
           </Section>
         </div>
+        <RiversSection sites={riversOfConcelho(concelho.dico)} size="md" />
         <PushSection district={district} zone={warningAreas} />
         {showFires || showQuakes ? (
           <div className={row}>

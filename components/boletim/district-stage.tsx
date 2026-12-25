@@ -9,6 +9,7 @@ import { useState } from "react";
 import { getDistrict, type District } from "@/data/districts";
 import { useWebGLEnhancement } from "@/lib/hooks/webgl";
 import { useI18n } from "@/lib/i18n/client";
+import { riversOfDistrict } from "@/lib/rivers/sites";
 import type { ForecastDay } from "@/lib/sources/ipma-forecast";
 import type { SourceResult } from "@/lib/sources/types";
 import type { CountryState } from "@/lib/state/aggregate";
@@ -19,6 +20,7 @@ import { districtRisk, mapMarkers, sceneMarkers } from "@/lib/state/markers";
 import { PENDING_STATE } from "@/lib/state/pending";
 import { cn } from "@/lib/utils";
 
+import { RiversSection } from "@/components/cards/rivers";
 import { startNavigationFeedback } from "@/components/layout/navigation-progress";
 import { BulletinMap } from "./bulletin-map";
 import { BulletinStamp } from "./bulletin-stamp";
@@ -202,7 +204,13 @@ export function DistrictStage({
             </p>
           </section>
         )}
-        {reference ? <NowAndSea district={district} reference={reference} /> : null}
+        {reference ? (
+          // Num distrito sem mar, os rios ficam ao lado do tempo; com mar, enchem a linha seguinte.
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 empty:hidden md:grid-cols-2 md:[&>#rios:nth-child(odd)]:col-span-2">
+            <NowAndSea district={district} reference={reference} />
+            <RiversSection sites={riversOfDistrict(district.slug)} size="md" />
+          </div>
+        ) : null}
       </div>
     </div>
   );

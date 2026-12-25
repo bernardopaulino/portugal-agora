@@ -25,6 +25,7 @@ export const attributions = {
   ipma: { label: "IPMA", url: "https://www.ipma.pt" },
   fogos: { label: "Fonte: Fogos.pt", url: "https://fogos.pt" },
   openMeteo: { label: "Open-Meteo / Copernicus CAMS", url: "https://open-meteo.com" },
+  snirh: { label: "SNIRH (Agência Portuguesa do Ambiente)", url: "https://snirh.apambiente.pt" },
   firms: { label: "NASA FIRMS", url: "https://firms.modaps.eosdis.nasa.gov" },
   rainviewer: { label: "RainViewer", url: "https://www.rainviewer.com" },
   openFreeMap: {

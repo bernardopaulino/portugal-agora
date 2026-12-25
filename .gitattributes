@@ -2,3 +2,6 @@
 * text=auto eol=lf
 *.png binary
 *.ico binary
+
+# A resposta do SNIRH tal como veio, com os fins de linha dela.
+tests/fixtures/snirh.csv -text
