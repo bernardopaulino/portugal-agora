@@ -3,6 +3,7 @@
 import type { ReactNode, RefObject } from "react";
 
 import type { District, Region } from "@/data/districts";
+import { riverSites } from "@/data/rivers";
 import { useI18n } from "@/lib/i18n/client";
 import { useLiveState, useMapControls } from "@/lib/hooks/live-state";
 import { HISTORY_ORDER } from "@/lib/history/points";
@@ -14,6 +15,7 @@ import { AirQualitySummary } from "@/components/cards/air-uv";
 import { FireList } from "@/components/cards/fire-list";
 import { FireRiskSummary } from "@/components/cards/fire-risk";
 import { QuakeList } from "@/components/cards/quake-list";
+import { RiversSection } from "@/components/cards/rivers";
 import { WarningGroups } from "@/components/cards/warning-groups";
 import { FeedLink } from "@/components/cards/feed-link";
 import { HotspotsSection } from "@/components/cards/hotspots";
@@ -183,6 +185,7 @@ export function WarningsView() {
         )}
         <FeedLink topic="avisos" />
       </Section>
+      <RiversSection sites={riverSites} summary />
       <WarningsHistorySection slugs={HISTORY_ORDER} linkDistricts />
       <NationalYearSection slugs={HISTORY_ORDER} />
     </TopicLayout>

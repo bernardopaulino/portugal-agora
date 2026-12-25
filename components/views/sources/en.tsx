@@ -164,6 +164,40 @@ export function SourcesEn() {
         on top of one may be missing too.
       </p>
 
+      <h2 id="rios">Rivers</h2>
+      <p>
+        Source:{" "}
+        <a href="https://snirh.apambiente.pt" rel="noopener">
+          SNIRH
+        </a>
+        , the national water resources information system of the Portuguese Environment Agency. We
+        show the average flow of each day at 11 points on 9 rivers: the Tagus at Almourol, the Nabão
+        at Matrena and nine dams, where the water released is measured. Checked every 3 hours.
+        Measurements arrive a day or two late, and we always say which day they are from.
+      </p>
+      <h3>How we classify rivers</h3>
+      <p>
+        We compare each point with its own history since October 1997 (between 18 and 29 complete
+        years). Above normal: a flow only exceeded, on average, on 18 days a year. Well above: once
+        every 2 years. Exceptional: once every 10 years. “Normal” only means the flow is not high:
+        we do not point out very low flows, which below dams depend on electricity production.
+      </p>
+      <p>
+        <strong>This is not a flood warning.</strong> The flow is the amount of water, not the
+        height of the river, which near the mouth also depends on the tide. At a dam, it does not
+        include the tributaries that join further down: the Mondego, for example, still receives the
+        Alva and the Ceira before Coimbra. Flash floods in streams do not show up here either. The
+        alerts in force are at{" "}
+        <a href="https://infoagua.apambiente.pt/en/floods" rel="noopener">
+          InfoÁgua
+        </a>
+        , from the same agency.
+      </p>
+      <p>
+        Some rivers are missing because we found no recent daily measurements with at least 15 years
+        of history, such as the Minho, the Vouga and the Sorraia.
+      </p>
+
       <h2 id="satelite">Satellite detections</h2>
       <p>
         Source:{" "}

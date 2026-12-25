@@ -39,6 +39,7 @@ Os dados atualizam-se sozinhos a cada minuto, o site funciona sem rede com os ú
 | 🌬️ **Qualidade do ar e UV**  | Estimativa Copernicus CAMS nas capitais de distrito e índice UV do IPMA                              |
 | 🌦️ **Tempo e mar**           | Previsão a 5 dias, observação na estação mais representativa e estado do mar nos distritos com costa |
 | 🌧️ **Radar de chuva**        | Onde choveu nas últimas 2 horas, no mapa e em palavras, por distrito                                 |
+| 🏞️ **Rios**                  | Caudal medido em 9 rios e quão raro é, com ligação aos alertas oficiais de cheia                     |
 | 📍 **Perto de mim**          | A localização passa a distrito e concelho **no próprio dispositivo**; nada é enviado ao servidor     |
 
 <table>
@@ -80,12 +81,13 @@ WCAG 2.2 AA, verificado com axe em cada build. Letra Atkinson Hyperlegible Next 
 | Chuva (20 dias) e seca (PDSI) por concelho | IPMA (só continente)                                                                                    | 6 h / 1 dia |
 | Pontos de calor por satélite               | [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov) (VIIRS), dados abertos; chave opcional para as ilhas | 30 min      |
 | Radar de chuva (últimas 2 horas)           | [RainViewer](https://www.rainviewer.com), com os radares do IPMA                                        | 3 min       |
+| Caudal dos rios (média diária)             | [SNIRH](https://snirh.apambiente.pt), Agência Portuguesa do Ambiente (um ou dois dias de atraso)        | 3 h         |
 | Mapa base                                  | [OpenFreeMap](https://openfreemap.org), © OpenStreetMap                                                 | —           |
 | Relevo (vista 3D dos incêndios)            | [Mapterhorn](https://mapterhorn.com) (DGT, IGP, Copernicus GLO-30)                                      | —           |
 | Limites de distritos e concelhos           | CAOP 2025, [DGT](https://www.dgterritorio.gov.pt), CC BY; concelhos das ilhas: OpenStreetMap (ODbL)     | estático    |
 | Freguesias e localidades da pesquisa       | [GeoNames](https://www.geonames.org), CC BY 4.0                                                         | estático    |
 
-A página [/fontes](https://portugalagora.pt/fontes) explica cada fonte e como classificamos incêndios, sismos e qualidade do ar.
+A página [/fontes](https://portugalagora.pt/fontes) explica cada fonte e como classificamos incêndios, sismos, qualidade do ar e rios.
 
 ## Como funciona
 

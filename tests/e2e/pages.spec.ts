@@ -18,7 +18,7 @@ test("página de fontes explica os níveis", async ({ page }) => {
 });
 
 test("uma ligação para um ponto das fontes não o esconde atrás do cabeçalho", async ({ page }) => {
-  for (const id of ["niveis", "radar"]) {
+  for (const id of ["niveis", "radar", "rios"]) {
     await page.goto(`/fontes#${id}`);
     await expect(async () => {
       const header = (await page.getByRole("banner").boundingBox())!;

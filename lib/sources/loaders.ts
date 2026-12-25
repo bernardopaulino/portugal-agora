@@ -64,6 +64,7 @@ import {
   rainviewerSchema,
   type Radar,
 } from "./rainviewer";
+import { dropOldRivers, normalizeRivers, snirhUrl, type Rivers } from "./snirh";
 import type {
   AirQualityReading,
   EarthquakeEvent,
@@ -407,3 +408,14 @@ export const radarSource: SourceDef<Radar> = {
     };
   },
 };
+
+/** Caudal dos rios: uma média por dia, que chega com um ou dois dias de atraso. */
+export const riversSource: SourceDef<Rivers> = source({
+  id: "snirh",
+  every: 3 * 3600,
+  staleAfterMinutes: 12 * 60,
+  prune: dropOldRivers,
+  requests: () =>
+    [{ url: snirhUrl(new Date()), schema: z.string(), format: "text", timeoutMs: 15_000 }] as const,
+  normalize: ([csv]) => normalizeRivers(csv),
+});

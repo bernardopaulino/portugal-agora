@@ -1,12 +1,16 @@
 import { ipmaAreaLabel, type District } from "@/data/districts";
+import type { RiverSite } from "@/data/rivers";
 import { zonePhrase, zonePhrases } from "@/data/warning-areas";
 import type { Locale } from "@/lib/i18n/locales";
 import type { RainLevel } from "@/lib/radar/scale";
+import type { RiverLevel } from "@/lib/rivers/level";
 
 import { joinWith, ofPlace, plural, ptCapital, ptInArea } from "./grammar";
 
 type LevelKey = "none" | "yellow" | "orange" | "red";
 type BadgeKey = LevelKey | "info" | "unknown";
+
+type RiverName = Pick<RiverSite, "river" | "riverEn" | "place" | "inPlace" | "dam">;
 
 /**
  * O dicionário português. É a referência: o tipo `Dictionary` é o dele, e
@@ -253,6 +257,42 @@ export const pt = {
     drought: (month: string, label: string, value: string) =>
       `Índice de seca em ${month}: ${label.toLowerCase()} (PDSI ${value}).`,
     note: "Chuva: estimativa do IPMA a partir das observações, em média no concelho. Seca: índice de Palmer (PDSI) mensal do IPMA, no centro do concelho; abaixo de −1 há seca.",
+  },
+  /** Caudal dos rios: avisos, distritos e concelhos. */
+  rivers: {
+    title: "Rios",
+    titleOf: (river: string) => `Rio ${river}`,
+    /** "Tejo em Almourol", "Douro na barragem de Crestuma". */
+    site: ({ river, inPlace }: RiverName) => `${river} ${inPlace}`,
+    riverName: ({ river }: RiverName) => river,
+    levels: {
+      0: "Normal",
+      1: "Acima do normal",
+      2: "Muito acima do normal",
+      3: "Excecional",
+    } satisfies Record<RiverLevel, string>,
+    /** Quão raro é cada nível (os limites de data/rivers.ts), a seguir ao seu nome. */
+    rarity: {
+      1: "acontece, em média, em 18 dias por ano.",
+      2: "acontece, em média, uma vez em cada 2 anos.",
+      3: "acontece, em média, uma vez em cada 10 anos.",
+    } satisfies Record<Exclude<RiverLevel, 0>, string>,
+    /** `day`: "quarta-feira, 23 de dezembro". */
+    measured: (day: string) => `Caudal médio de ${day}.`,
+    /** `before`: o valor da véspera, só quando o rio está acima do normal. */
+    flow: (value: string, before: string | null) =>
+      `Cerca de ${value}\u00a0m³/s${before ? `; na véspera, ${before}` : ""}.`,
+    /** Acontece nas barragens: não turbinaram nem descarregaram. */
+    noFlow: "Não saiu água nesse dia.",
+    allNormal: (rivers: string) => `Normal em todos os rios que seguimos: ${rivers}.`,
+    othersNormal: (sites: string) => `Com caudal normal: ${sites}.`,
+    missing: (sites: string) => `Sem medição nesse dia: ${sites}.`,
+    down: "Sem medições recentes.",
+    note: "O caudal é a quantidade de água que passa; nas barragens, a que sai. As medições chegam com um ou dois dias de atraso: não mostram como está o rio agora.",
+    official: "Alertas de cheia em vigor:",
+    officialName: "InfoÁgua, da Agência Portuguesa do Ambiente",
+    officialUrl: "https://infoagua.apambiente.pt/pt/cheias",
+    howWeRead: "Como lemos os rios",
   },
   /** Páginas dos concelhos (/lisboa/sintra). */
   concelho: {

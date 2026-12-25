@@ -225,6 +225,31 @@ export const en: Dictionary = {
       `Drought index for ${month}: ${label.toLowerCase()} (PDSI ${value}).`,
     note: "Rain: IPMA estimate from observations, averaged over the municipality. Drought: IPMA's monthly Palmer index (PDSI), at the centre of the municipality; below −1 means drought.",
   },
+  rivers: {
+    title: "Rivers",
+    titleOf: (river) => `River ${river}`,
+    site: ({ river, riverEn, place, dam }) => `${riverEn ?? river} at ${place}${dam ? " dam" : ""}`,
+    riverName: ({ river, riverEn }) => riverEn ?? river,
+    levels: { 0: "Normal", 1: "Above normal", 2: "Well above normal", 3: "Exceptional" },
+    rarity: {
+      1: "it happens, on average, on 18 days a year.",
+      2: "it happens, on average, once every 2 years.",
+      3: "it happens, on average, once every 10 years.",
+    },
+    measured: (day) => `Average flow on ${day}.`,
+    flow: (value, before) =>
+      `About ${value}\u00a0m³/s${before ? `; ${before} the day before` : ""}.`,
+    noFlow: "No water was released that day.",
+    allNormal: (rivers) => `Normal in all the rivers we follow: ${rivers}.`,
+    othersNormal: (sites) => `With a normal flow: ${sites}.`,
+    missing: (sites) => `No measurement that day: ${sites}.`,
+    down: "No recent measurements.",
+    note: "The flow is the amount of water passing by; at dams, the water released. Measurements arrive a day or two late: they do not show how the river is now.",
+    official: "Flood alerts in force:",
+    officialName: "InfoÁgua, from the Portuguese Environment Agency",
+    officialUrl: "https://infoagua.apambiente.pt/en/floods",
+    howWeRead: "How we read the rivers",
+  },
   concelho: {
     kicker: (region, district) =>
       region === "continente"

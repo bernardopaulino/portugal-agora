@@ -76,7 +76,7 @@ export function ObservationCard({
       className={
         inPanel
           ? "flex flex-col gap-4 border-t border-line pt-4"
-          : "flex flex-col gap-4 rounded-2xl p-6 glass"
+          : "flex flex-col gap-4 rounded-2xl p-5 glass sm:p-7"
       }
     >
       <div className="flex flex-col gap-1">
@@ -148,7 +148,10 @@ export function SeaCard({
   };
 
   return (
-    <section aria-labelledby="mar-titulo" className="flex flex-col gap-4 rounded-2xl p-6 glass">
+    <section
+      aria-labelledby="mar-titulo"
+      className="flex flex-col gap-4 rounded-2xl p-5 glass sm:p-7"
+    >
       <h2 id="mar-titulo" className="font-display text-2xl font-bold">
         {t.sea.heading}
       </h2>
@@ -201,21 +204,21 @@ export function SeaCard({
   );
 }
 
+/** Dois cartões para a grelha de quem os chama. */
 export function NowAndSea({ district, reference }: { district: District; reference: Date }) {
   const weather = useWeather();
   if (!weather) return null;
   const { observations, sea } = weather;
   const observation = observations.data?.[district.slug];
   const spots = sea.data?.[district.slug];
-  if (!observation && !spots?.length) return null;
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-2">
+    <>
       {observation ? (
         <ObservationCard observation={observation} result={observations} district={district} />
       ) : null}
       {spots?.length ? (
         <SeaCard spots={spots} result={sea} reference={reference} region={district.region} />
       ) : null}
-    </div>
+    </>
   );
 }

@@ -74,7 +74,8 @@ app/                      só rotas: páginas finas que montam uma vista, APIs, 
   api/
     state/                estado agregado do país
     sources/[id]/         dados normalizados de uma fonte (transparência/depuração)
-    weather/ forecast/ clima/ hotspots/ radar/    tempo, previsões, clima, satélite e radar, à parte
+    weather/ forecast/ clima/ hotspots/ radar/ rivers/    tempo, previsões, clima, satélite, radar
+                          e rios, à parte
     history/              histórico de avisos e incêndios
     push/                 subscrições das notificações
     client-error/         regista os erros das páginas (sem dados de quem os viu)
@@ -86,7 +87,7 @@ components/
   views/                  uma vista por página: home, topic, district, district-topic, concelho,
                           sources/ (pt e en), emergency, privacy, about
   boletim/                boletim nacional e do distrito, mapa SVG, previsão, cabeçalho das páginas
-  cards/                  listas de avisos, incêndios, sismos, risco, ar e UV, chuva e seca
+  cards/                  listas de avisos, incêndios, sismos, risco, ar e UV, chuva e seca, rios
   concelho/               peças só da página do concelho (mapa, resumo)
   home/                   página inicial imersiva, painéis de cada tema e "o meu sítio"
   history/                histórico do último ano
@@ -109,6 +110,7 @@ lib/                      lógica sem interface (ver "Camadas")
   map/                    contas do mapa: dados, camadas, cores, seleção, câmara, e as da vista
                           3D dos sismos (quake-depth-*)
   radar/                  radar de chuva: ler as imagens, tirar ecos falsos, resumir por distrito
+  rivers/                 rios: quão raro é um caudal e que rios passam em cada sítio
   scene/                  contas da cena 3D: planos de câmara por secção, relevo, camadas, temas
   cache/                  armazém das fontes no Redis e verificação do Redis para o /api/health
   cron/                   o que corre a cada tick: fontes em atraso, notificações, histórico
@@ -126,7 +128,7 @@ lib/                      lógica sem interface (ver "Camadas")
   utils.ts                cn(): junta classes do Tailwind sem conflitos
 
 data/                     tabelas estáticas: distritos, concelhos (DICO), locais de previsão,
-                          áreas de aviso das ilhas, sedes e altitudes, tipos de tempo,
+                          áreas de aviso das ilhas, sedes e altitudes, tipos de tempo, rios,
                           formas do mapa (alguns gerados por scripts/data/)
 assets/fonts/             letras das imagens de partilha (Barlow Semi Condensed, Atkinson Hyperlegible Next; OFL)
 public/                   sw.js (service worker), geo/ (CAOP 2025, GeoJSON; nomes da pesquisa),
@@ -179,6 +181,14 @@ O resumo da chuva por distrito precisa de saber a que distrito pertence cada pí
 ```bash
 node scripts/data/build-radar-grid.mjs
 node scripts/data/build-wind-farms.mjs caminho/para/turbinas.json
+```
+
+## Regenerar os limites dos rios
+
+`data/rivers.ts` tem os pontos onde a Agência Portuguesa do Ambiente mede o caudal, os concelhos ribeirinhos de cada um e os caudais a partir dos quais está acima do normal, calculados com o histórico do próprio ponto. Correr uma vez por ano, em outubro, quando acaba o ano hidrológico. Um ponto com menos de 15 anos completos, ou com falhas no último ano, faz o script parar sem escrever nada:
+
+```bash
+node scripts/data/build-rivers.mjs
 ```
 
 ## Regenerar o índice do relevo

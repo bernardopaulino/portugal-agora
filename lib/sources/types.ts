@@ -25,6 +25,7 @@ export type SourceId =
   | "ipma-sea"
   | "fogos"
   | "openmeteo-aq"
+  | "snirh"
   | "ipma-precip"
   | "ipma-pdsi"
   | "nasa-firms"

@@ -158,6 +158,40 @@ export function SourcesPt() {
         aguaceiro isolado mesmo em cima de um deles também pode não aparecer.
       </p>
 
+      <h2 id="rios">Rios</h2>
+      <p>
+        Fonte:{" "}
+        <a href="https://snirh.apambiente.pt" rel="noopener">
+          SNIRH
+        </a>
+        , o Sistema Nacional de Informação de Recursos Hídricos da Agência Portuguesa do Ambiente.
+        Mostramos o caudal médio de cada dia em 11 pontos de 9 rios: no Tejo em Almourol, no Nabão
+        na Matrena e em nove barragens, onde se mede a água que sai. Consultado a cada 3 horas. As
+        medições chegam com um ou dois dias de atraso, e dizemos sempre de que dia são.
+      </p>
+      <h3>Como classificamos os rios</h3>
+      <p>
+        Comparamos cada ponto com o seu próprio histórico, desde outubro de 1997 (entre 18 e 29 anos
+        completos). Acima do normal: um caudal que só se passa, em média, em 18 dias por ano. Muito
+        acima: uma vez em cada 2 anos. Excecional: uma vez em cada 10 anos. “Normal” quer só dizer
+        que o caudal não é alto: não assinalamos os muito baixos, que abaixo das barragens dependem
+        da produção de eletricidade.
+      </p>
+      <p>
+        <strong>Não é um aviso de cheia.</strong> O caudal é a quantidade de água, não a altura do
+        rio, que perto da foz depende também da maré. Numa barragem, não conta com os afluentes que
+        entram mais abaixo: o Mondego, por exemplo, ainda recebe o Alva e o Ceira antes de Coimbra.
+        E as cheias rápidas em ribeiras não aparecem aqui. Os alertas em vigor estão em{" "}
+        <a href="https://infoagua.apambiente.pt/pt/cheias" rel="noopener">
+          InfoÁgua
+        </a>
+        , da mesma agência.
+      </p>
+      <p>
+        Faltam rios onde não encontrámos medições diárias recentes com pelo menos 15 anos de
+        histórico, como o Minho, o Vouga e o Sorraia.
+      </p>
+
       <h2 id="satelite">Deteções de satélite</h2>
       <p>
         Fonte:{" "}
