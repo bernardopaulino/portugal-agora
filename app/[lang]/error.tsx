@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/layout/link";
 import { useEffect } from "react";
 
 import { reportClientError } from "@/lib/errors/client-error";

@@ -1,5 +1,5 @@
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/layout/link";
 import type { ReactNode } from "react";
 
 import { useI18n } from "@/lib/i18n/client";

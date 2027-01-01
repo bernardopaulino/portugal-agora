@@ -67,7 +67,17 @@ const nextConfig: NextConfig = {
     return { beforeFiles: pageRewrites(), afterFiles: [], fallback: [] };
   },
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      {
+        // Sem isto o browser volta a perguntar por eles em cada página (um pedido à CDN
+        // de cada vez). Um dia só: os nomes não têm versão e uma correção tem de chegar.
+        source: "/:folder(geo|maplibre|icons|fontes)/:file+",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+        ],
+      },
+    ];
   },
 };
 

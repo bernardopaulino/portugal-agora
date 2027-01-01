@@ -23,6 +23,8 @@ Pôr o site em produção na Vercel e as tarefas que o mantêm vivo.
 
 **ISR reads (limite do plano Hobby: 1 milhão por mês).** Cada página servida da cache ISR conta em unidades de 8 KB, por isso o que pesa é o tamanho do HTML. O mapa plano aparece uma só vez em cada página (na inicial e nas dos distritos havia dois, um deles escondido por CSS: ~53 KB a mais por página). Para o mudar de sítio entre ecrãs usa-se CSS (`lg:contents` no espaço da cena), não uma segunda cópia.
 
+**Pedidos à CDN (limite do plano Hobby: 1 milhão por mês).** As ligações usam o `Link` de `components/layout/link.tsx`, e não o do Next: só pede a página de destino quando há intenção de a abrir (rato por cima, toque ou foco). O do Next pedia todas as ligações visíveis, vários pedidos e leituras ISR por cada uma. Os ficheiros de `/geo`, `/maplibre`, `/icons` e `/fontes` ficam um dia no browser (`next.config.ts`).
+
 Para confirmar depois de mexer nas páginas: `npm run build` e, no `.next/prerender-manifest.json`, todas as rotas devem ter `initialRevalidateSeconds: false`.
 
 O repositório é público, por isso os workflows agendados não têm custo. Os cron da Vercel no plano Hobby só correm uma vez por dia.

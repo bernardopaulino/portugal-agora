@@ -1,7 +1,7 @@
 "use client";
 
 import { Phone, TriangleAlert } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/layout/link";
 
 import { useLiveState } from "@/lib/hooks/live-state";
 import { useI18n } from "@/lib/i18n/client";

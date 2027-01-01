@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Droplets, Thermometer, Umbrella, Wind } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/layout/link";
 
 import type { District, Region } from "@/data/districts";
 import { useWeather } from "@/lib/hooks/weather";
