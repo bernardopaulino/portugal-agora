@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/layout/link";
 import { useEffect, useRef, type ReactNode } from "react";
 
 import { getDistrict } from "@/data/districts";

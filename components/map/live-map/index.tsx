@@ -2,7 +2,7 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 
-import { setWorkerUrl } from "maplibre-gl";
+import { getVersion, setWorkerUrl } from "maplibre-gl";
 import { useMemo } from "react";
 
 import { registerRadarProtocol } from "@/components/map/radar-tiles";
@@ -25,7 +25,8 @@ import { useRadarLayers } from "./use-radar";
 import { useView3d } from "./use-view-3d";
 
 // O worker do MapLibre v6 é servido a partir de public/maplibre/ (ver scripts/install/copy-maplibre-worker.mjs).
-setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
+// Com a versão no endereço: o browser guarda-o (next.config.ts) e nunca usa o de outra versão.
+setWorkerUrl(`/maplibre/maplibre-gl-worker.mjs?v=${getVersion()}`);
 
 // O relevo da vista 3D dos incêndios vem por um protocolo próprio (ver relief.ts).
 registerReliefProtocol();

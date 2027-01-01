@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/layout/link";
 
 import { concelhosOf } from "@/data/concelhos";
 import type { District } from "@/data/districts";

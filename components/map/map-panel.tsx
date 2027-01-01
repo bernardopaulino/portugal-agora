@@ -2,7 +2,7 @@
 
 import { ArrowRight } from "lucide-react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
+import Link from "@/components/layout/link";
 import { useCallback, useState } from "react";
 
 import type { Region } from "@/data/districts";

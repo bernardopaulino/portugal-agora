@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/layout/link";
 import useSWR from "swr";
 
 import { getDistrict } from "@/data/districts";

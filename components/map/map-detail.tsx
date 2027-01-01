@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/layout/link";
 
 import { SeverityBadge } from "@/components/status/severity";
 import { concelhoForDico, type Concelho } from "@/data/concelhos";
